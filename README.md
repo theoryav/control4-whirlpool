@@ -12,12 +12,12 @@ Whirlpool's cloud; each oven cavity then appears in Control4 as a thermostat, wi
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2.0.0 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
-| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + light_v2 | 2.0.0 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, plus an Oven Light |
+| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.1 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
+| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + light_v2 | 2026.12.30.1 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, plus an Oven Light |
 
-Version 2.0.0 is the first release under the Whirlpool name. Earlier versions (1.x) were called
-KitchenAid Cloud Agent and KitchenAid Oven. The file names changed, so 2.0.0 is added as a new
-driver rather than updated over a 1.x install.
+Versions are dates: YYYY.MM.DD.N, where N counts builds made that day. Version 2026.12.30.1 is the
+first release under the Whirlpool name. Earlier versions (1.x) were called KitchenAid Cloud Agent and
+KitchenAid Oven. The file names changed, so it is added as a new driver rather than updated over a 1.x install.
 
 ## Features
 
@@ -48,7 +48,7 @@ Confirmed working on real hardware. Versions are the driver versions it was test
 
 Control4 OS tested: 4.2.1
 
-**2.0.0 itself has not been confirmed on hardware yet.** It is the same oven code as the last
+**2026.12.30.1 itself has not been confirmed on hardware yet.** It is the same oven code as the last
 KitchenAid-named builds, renamed, with the updater and Driver Hub add-ons. It is published as a beta.
 
 ## Untested or partly tested

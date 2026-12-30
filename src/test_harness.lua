@@ -573,7 +573,7 @@ do
   local function result(action)
     for i = #got, 1, -1 do if got[i].cmd == "HUB_ACTION_RESULT" and got[i].p.ACTION == action then return got[i].p end end
   end
-  check(agent.Properties["Current Version"] == "2.0.0" and oven.Properties["Current Version"] == "2.0.0", "updater shows Current Version 2.0.0")
+  check(agent.Properties["Current Version"] == "2026.12.30.1" and oven.Properties["Current Version"] == "2026.12.30.1", "updater shows Current Version 2026.12.30.1")
   agent.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   local reg
   for _, g in ipairs(got) do if g.cmd == "HUB_REGISTER" then reg = g.p.DATA end end
@@ -589,7 +589,7 @@ do
   oven.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   oven.ExecuteCommand("HUB_RUN_ACTION", { HUB = "300", REQ = "3", ACTION = "oven_report", ARGS = "{}" }); advance(500)
   r = result("oven_report")
-  check(r and r.DATA:find("Whirlpool Oven 2.0.0", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
+  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.1", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
   oven.ExecuteCommand("WH_OVEN_LIST", { ITEMS = "", SIGNED_IN = "1" })
   check(true, "driver messages still reach the driver with the add-ons installed")
 end
