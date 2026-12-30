@@ -46,7 +46,7 @@ Confirmed working on real hardware. Versions are the driver versions it was test
 |---|---|---|---|---|---|
 | KitchenAid KFGC558JSS05 | 48" gas range, double oven (cloud data model `DDM_COOKING_U2_KADoubleGas_V2`) | Wi-Fi module 9.0.0 | Agent 1.0.x, oven 1.0.x &ndash; 1.1.x (KitchenAid-named builds) | Sign-in (KitchenAid app, North America), oven list, start and stop a cook, set temperature, current temperature, live updates | Cook mode, probe, cook time, "When done" and Sabbath codes were read from this oven while it was run from its own panel and app. The lower cavity has no Broil; the upper cavity's Broil is 450&ndash;550&nbsp;&deg;F and its Convect Bake / Convect Roast use different codes from the lower cavity's (handled per cavity). |
 
-Control4 OS tested: 4.2.1
+Control4 controller tested: CORE 3 running OS 4.2.1
 
 **2026.12.30.1 itself has not been confirmed on hardware yet.** It is the same oven code as the last
 KitchenAid-named builds, renamed, with the updater and Driver Hub add-ons. It is published as a beta.
