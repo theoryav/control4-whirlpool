@@ -10,7 +10,7 @@
   light in Composer and the Control4 lighting interface.
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.2"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")

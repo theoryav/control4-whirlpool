@@ -2,6 +2,26 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.30.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "After the agent restarts, oven drivers keep their state until it has signed in, then reconnect by themselves.",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.2/whirlpool_cloud_agent.c4z",
+          "sha256": "42c2cedd6c9e03b15f63b2eda21ef627410be4647f83a717c29283a037d820d0"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2026.12.30.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.2/whirlpool_oven.c4z",
+          "sha256": "39861810291b006687b8444ab2fcc051739951bc8ca1f3f5b7b930b3f641dd81"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.1",
       "status": "beta",
       "critical": false,
