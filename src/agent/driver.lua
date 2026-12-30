@@ -892,10 +892,19 @@ function OvenListText()
   return table.concat(items, "|")
 end
 
+-- LOADED = 0 while the agent is still signing in or reading the ovens, so the oven
+-- drivers keep their last state instead of showing an empty list.
+-- LINKED = 0 asks an oven driver to say hello again (the agent was reloaded).
+function ListLoaded()
+  if S.listLoaded == true or S.signedOut or S.authRejected then return true end
+  return not S.auth.refresh_token and not HaveCredentials()
+end
+
 function SendList(dev)
   C4:SendToDevice(dev, "WH_OVEN_LIST", {
     ITEMS = OvenListText(), SIGNED_IN = S.auth.refresh_token and "1" or "0",
     BRIDGE = tostring(C4:GetDeviceID()),
+    LOADED = ListLoaded() and "1" or "0", LINKED = S.linked[dev] and "1" or "0",
   }, true)
 end
 

@@ -785,6 +785,11 @@ end
 
 function ReceiveList(p)
   if tonumber(p.BRIDGE) then S.agent = tonumber(p.BRIDGE) end
+  if p.LOADED == "0" then
+    -- agent still signing in after a restart: keep the last known state
+    if not S.connected then SetProp("Status", "Waiting for the Whirlpool Cloud Agent to sign in...") end
+    return
+  end
   S.signedIn = p.SIGNED_IN == "1"
   local items, current = {}, nil
   S.items = {}
@@ -809,6 +814,8 @@ function ReceiveList(p)
     C4:PersistSetValue("Oven", S.oven)
     Hello()
   end
+  -- the agent was reloaded and doesn't know this driver yet: say hello so it sends the status
+  if current and p.LINKED == "0" then Hello() end
   if not current then items[#items + 1] = "(choose an oven)"; current = "(choose an oven)" end
   C4:UpdatePropertyList("Oven", table.concat(items, ","), current)
   if S.oven == "" then SetProp("Status", "Choose an oven in the Oven property") end

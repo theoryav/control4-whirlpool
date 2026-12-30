@@ -516,8 +516,15 @@ agent._route = route; agent._find = function(n) if n == "whirlpool_oven.c4z" the
 agent._persist = persisted
 loadDefaults(agent, AGENT_DIR)
 agent.Properties["Email"] = "chef@example.com"; agent.Properties["Password"] = "secret pass&1"
-agent.OnDriverInit(); agent.OnDriverLateInit(); advance(12000)
+local statusBefore = oven.Properties["Status"]
+agent.OnDriverInit(); agent.OnDriverLateInit(); advance(4000)
+check(agent.Properties["Account Status"] ~= "Signed in", "agent still signing in 4 s after restart")
+check(oven.Properties["Status"] == statusBefore and oven._lists.Oven ~= "(none found)" and oven._persist.Oven == "WPR4ABC:L",
+  "oven keeps its last state while the agent signs in: " .. tostring(oven.Properties["Status"]))
+advance(8000)
 check(agent.Properties["Account Status"] == "Signed in" and agent.Properties["Ovens Found"]:find("Kitchen") ~= nil, "restart signs in from saved token")
+check(agent.Properties["Linked Ovens"]:find("device 200") ~= nil and not tostring(oven.Properties["Status"]):find("No ovens"),
+  "oven re-links by itself once the agent has signed in: " .. tostring(oven.Properties["Status"]))
 oven.ExecuteCommand("LUA_ACTION", { ACTION = "Refresh" }); advance(2000)
 check(agent.Properties["Linked Ovens"]:find("device 200") ~= nil, "oven re-links after agent restart")
 
