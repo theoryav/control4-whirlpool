@@ -79,7 +79,6 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 | Oven light proxy and keypad buttons | Untested on hardware | |
 | Cook time (Hold) and When Done from Control4 | Untested | The oven takes the cook time with the start command, so a change restarts the cook with the same mode and temperature. |
 | Turning Sabbath mode on/off from Control4 | Untested | Off by default (Sabbath Control = Status Only). |
-| GitHub updater and Driver Hub add-ons in these drivers | Untested | Both are proven in the Driver Hub agent itself. |
 
 ## Known limitations
 
@@ -118,6 +117,11 @@ Both drivers check this repo's `releases.json` shortly after start and every 6 h
   been stable that many days, between 2 and 5 AM; releases marked critical install at the next window.
 
 Every download is checked against the sha256 in `releases.json`.
+
+Confirmed on a CORE 3 (OS 4.2.1): the agent and both oven drivers updated from 2.0.0 to 2026.12.30.1
+with Install Selected Version, keeping the sign-in and oven choices. Known issue in 2026.12.30.1: after the
+agent restarts, an oven driver can show "No ovens on the account" until it is refreshed (Refresh action).
+Fixed in the next build.
 
 ## Adding a new device or model
 
