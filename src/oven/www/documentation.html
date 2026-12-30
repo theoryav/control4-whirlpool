@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Oven</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
+<h1>Whirlpool Oven</h1>
+<p>THEORY &middot; Steven Stogrin &middot; version 2.0.0</p>
+<p>Shows one Whirlpool-family (KitchenAid, Whirlpool, Maytag) oven cavity as a thermostat. The cook modes are the thermostat's modes, the setpoint is the oven temperature and the current temperature is the oven's own reading. The oven light comes with it as its own Control4 light, and can also be run from a keypad or switch button. Needs the <b>Whirlpool Cloud Agent</b>.</p>
+
+<h2>Setup</h2>
+<ol>
+<li>Add and sign in the Whirlpool Cloud Agent first.</li>
+<li>Add this driver to the room. Pick the oven in the <b>Oven</b> property. A double oven lists an Upper Oven and a Lower Oven; add one driver for each.</li>
+<li>The driver adds two devices to the room: the oven (a thermostat) and <b>Oven Light</b> (a light). Rename or move the light like any other light. It shows in the Lighting interface and in lighting scenes and programming.</li>
+<li>Optional: in Connections, bind a keypad or switch button to <b>Oven Light Toggle Button</b>, <b>Oven Light On Button</b> or <b>Oven Light Off Button</b>. Set the keypad button's LED behaviour to Follow Connection.</li>
+</ol>
+
+<h2>How it works</h2>
+<table><tr><th>Thermostat</th><th>Oven</th></tr>
+<tr><td>Mode</td><td>Off, Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake, Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof. Use the Mode - (mode) Yes/No properties to show only the modes this oven has. Picking a mode starts that cook at the current setpoint. Off cancels the cook. Temperatures are sent as set; the driver does not apply a convection conversion.</td></tr>
+<tr><td>Setpoint</td><td>Oven temperature in 5&deg;F steps. While cooking, a change is sent 1.5 seconds after the last arrow press. While off, the setpoint is kept for the next cook.</td></tr>
+<tr><td>Range per mode</td><td>Bake, Convect Bake, Convect Roast, Convect Pastry and the Probe modes 175&ndash;500&deg;F, Broil and Convect Broil 450&ndash;550&deg;F, Air Fry 300&ndash;500&deg;F, Keep Warm 150&ndash;200&deg;F, Proof 100&deg;F, Rapid Proof 110&deg;F.</td></tr>
+<tr><td>Hold</td><td>The oven's cook time: 15 minutes to 11 h 59 min, or Hold Until a time. The oven takes the cook time with the start command, so setting or clearing it restarts the cook with the same mode and temperature. The countdown starts after preheat. The oven must be cooking.</td></tr>
+<tr><td>Extras</td><td>Probe Target (130&ndash;185&deg;F, used by the Probe modes, shows the probe reading), and a Sabbath Mode button when Sabbath Control is Allow On/Off.</td></tr>
+<tr><td>State</td><td>Off, Preheating, then the cook mode once the oven is up to temperature.</td></tr>
+<tr><td>Temperature</td><td>The oven's displayed temperature.</td></tr>
+<tr><td>"Heat" (generic thermostat programming)</td><td>Starts the last cook mode used.</td></tr>
+</table>
+<p><b>Tested</b> on a KitchenAid double oven. The cook modes and their settings were learned from that oven; other models may use different codes, which show as an unrecognised cook mode. Most ovens need Remote Enable turned on at the oven before they accept a start from the cloud. If a command is refused, Last Error says so and <b>Command Failed</b> fires.</p>
+
+<h2>Properties</h2>
+<table><tr><th>Property</th><th>Description</th></tr>
+<tr><td colspan="2"><b>Oven</b></td></tr>
+<tr><td>Oven</td><td>The oven (and cavity) on the account. Filled in by the agent.</td></tr>
+<tr><td>Bridge</td><td>The agent this driver is using.</td></tr>
+<tr><td>Status</td><td>Connection status.</td></tr>
+<tr><td colspan="2"><b>Current State</b></td></tr>
+<tr><td>Cook Mode, Oven State, Set Temperature, Oven Temperature, Probe, Cook Time, Sabbath Mode, Oven Light, Door, Live Updates</td><td>Read-only state from the oven.</td></tr>
+<tr><td>Mode - (mode)</td><td>Yes/No for each cook mode: only the modes set to Yes are offered on the thermostat and in Extras. Set the ones this oven does not have to No.</td></tr>
+<tr><td>When Done - (mode)</td><td>What the oven does when the cook time ends, per mode: Hold Temperature (default), Keep Warm or Turn Off. Only shown for modes set to Yes.</td></tr>
+<tr><td>Sabbath Control</td><td>Status Only (default): Control4 shows Sabbath mode but does not switch it. Allow On/Off: the Extras button and the Sabbath Mode On/Off commands switch it.</td></tr>
+<tr><td>Temperature When Off</td><td>Show 0 (default) or the oven's leftover display reading while the oven is off.</td></tr>
+<tr><td colspan="2"><b>Oven Light Buttons</b></td></tr>
+<tr><td>LED On Color / LED Off Color</td><td>Keypad LED colours for the light buttons.</td></tr>
+<tr><td colspan="2"><b>Diagnostics</b></td></tr>
+<tr><td>Last Commands Received</td><td>The last 10 commands from the proxy, buttons and programming.</td></tr>
+<tr><td>Last Hold Params</td><td>What the thermostat sent for the last Hold Until.</td></tr>
+<tr><td>Last Error</td><td>Most recent error, with time.</td></tr>
+<tr><td>Debug Mode</td><td>Logs to the Lua output window. Turns itself off after 10 minutes.</td></tr>
+</table>
+
+<h2>Connections</h2>
+<table><tr><th>ID</th><th>Name</th><th>Type</th></tr>
+<tr><td>5001</td><td>Thermostat</td><td>thermostatV2 proxy (hidden)</td></tr>
+<tr><td>5002</td><td>Oven Light</td><td>light_v2 proxy (hidden). An on/off light: On, Off, Toggle, any level above 0 turns it on. Turns grey (offline) when the oven is offline.</td></tr>
+<tr><td>300</td><td>Oven Light Toggle Button</td><td>BUTTON_LINK. Press toggles the light. LED shows the light.</td></tr>
+<tr><td>301</td><td>Oven Light On Button</td><td>BUTTON_LINK. Press turns the light on. LED shows the light.</td></tr>
+<tr><td>302</td><td>Oven Light Off Button</td><td>BUTTON_LINK. Press turns the light off. LED is lit while the light is off.</td></tr>
+</table>
+
+<h2>Programming</h2>
+<p><b>Commands:</b> Start Cook (Cook Mode, Temperature F), Set Temperature, Set Probe Target, Set Cook Time (hours, minutes), Cancel Cook Time, Sabbath Mode On, Sabbath Mode Off, Oven Off, Light On, Light Off, Toggle Light, Refresh Status. The thermostat's own commands (set mode, set setpoint) also work.</p>
+<p><b>Events:</b> Preheat Complete, Cooking Started, Oven Turned Off, Door Opened, Door Closed, Light On, Light Off, Oven Online, Oven Offline, Command Failed, Probe Plugged In, Probe Removed, Probe Target Reached, Sabbath Mode On, Sabbath Mode Off.</p>
+<p><b>Variables:</b> COOK_MODE, OVEN_STATE, TARGET_TEMP_F, CURRENT_TEMP_F, IS_COOKING, IS_PREHEATING, IS_ONLINE, LIGHT_ON, DOOR_OPEN, PROBE_PLUGGED, PROBE_TEMP_F, PROBE_TARGET_F, COOK_TIME_LEFT_MIN, SABBATH.</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+<li><b>Oven list is empty:</b> check Account Status and Ovens Found on the agent. The oven must be set up in the brand's app.</li>
+<li><b>Commands fail:</b> turn on Remote Enable at the oven, and check that the app can start the oven.</li>
+<li><b>Cook mode shows as unrecognised:</b> the oven is running a mode this driver doesn't list. Turn on the agent's Attribute Log, start the mode, and send the Lua output so the mode can be added.</li>
+</ul>
+
+
+
+<h2>Updates</h2>
+<p>The driver checks the THEORY GitHub releases for this driver family (control4-whirlpool) shortly after start and every 6 hours.</p>
+<table><tr><th>Property / action</th><th>Description</th></tr>
+<tr><td>Current Version / Server Version</td><td>The installed version, and the newest stable version on the server.</td></tr>
+<tr><td>Available Versions</td><td>Every version newer than the installed one, with its status (beta, release candidate, stable).</td></tr>
+<tr><td>Install Selected Version</td><td>Installs the version picked in Available Versions now.</td></tr>
+<tr><td>Update to Latest Stable</td><td>Installs the newest stable version now.</td></tr>
+<tr><td>Check for Updates</td><td>Checks the server now.</td></tr>
+<tr><td>Automatic Updates / Stable Days</td><td>Off by default. When On, a stable release is installed once it has been stable for Stable Days (default 7), between 2 and 5 AM. A release marked critical installs at the next 2&ndash;5 AM window.</td></tr>
+<tr><td>Update Status</td><td>Result of the last check or install.</td></tr>
+</table>
+<p>Every download is checked against its published checksum. An update replaces the driver file for every device that uses it and keeps bindings and programming. If an install fails, Update Status says so; update the driver in Composer instead.</p>
+
+<h2>Driver Hub</h2>
+<p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
+
+<h2>Version history</h2>
+<p>2.0.0 (2026-12-30): First release as the Whirlpool Oven (previously named KitchenAid Oven, versions 1.0.0&ndash;1.2.3). New driver file, so it is added as a new driver. Adds GitHub updates and a Driver Hub report.</p>
+</body></html>

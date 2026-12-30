@@ -1,0 +1,25 @@
+{
+  "family": "whirlpool",
+  "releases": [
+    {
+      "version": "2.0.0",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-30",
+      "stable_since": null,
+      "notes": "First release under the Whirlpool name. GitHub updates and Driver Hub reports.",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2.0.0",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2.0.0/whirlpool_cloud_agent.c4z",
+          "sha256": "7cf263f104e5179426a2f290a22aedacb5ccaae3136aa1705f365c092b2efa1b"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2.0.0",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2.0.0/whirlpool_oven.c4z",
+          "sha256": "bd82f4c44afb90f3e75722781df05aefa3554dc2b71d413fabef7a5eea88f47f"
+        }
+      }
+    }
+  ]
+}

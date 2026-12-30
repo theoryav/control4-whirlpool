@@ -1,0 +1,830 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. Cloud protocol details: whirlpool-sixth-sense (MIT licence).</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>Whirlpool Oven</name>
+	<model>Whirlpool Oven</model>
+	<created>12/30/2026 21:00</created>
+	<modified>12/30/2026 21:00</modified>
+	<version>10</version>
+	<control>lua_gen</control>
+	<controlmethod>IP</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.3.0</minimum_os_version>
+	<small image_source="c4z">icons/device_sm.png</small>
+	<large image_source="c4z">icons/device_lg.png</large>
+	<proxies>
+		<proxy proxybindingid="5001" primary="True" name="Whirlpool Oven">thermostatV2</proxy>
+		<proxy proxybindingid="5002" name="Oven Light">light_v2</proxy>
+	</proxies>
+	<capabilities>
+		<has_temperature>True</has_temperature>
+		<can_heat>True</can_heat>
+		<can_cool>False</can_cool>
+		<can_auto>False</can_auto>
+		<can_do_auto>False</can_do_auto>
+		<has_single_setpoint>True</has_single_setpoint>
+		<can_change_scale>False</can_change_scale>
+		<has_connection_status>True</has_connection_status>
+		<has_humidity>False</has_humidity>
+		<has_extras>True</has_extras>
+		<has_vacation_mode>False</has_vacation_mode>
+		<has_remote_sensor>False</has_remote_sensor>
+		<has_outdoor_temperature>False</has_outdoor_temperature>
+		<can_preset>False</can_preset>
+		<can_preset_schedule>False</can_preset_schedule>
+		<can_inc_dec_setpoints>True</can_inc_dec_setpoints>
+		<can_calibrate>False</can_calibrate>
+		<current_temperature_min_c>-18</current_temperature_min_c>
+		<current_temperature_max_c>316</current_temperature_max_c>
+		<current_temperature_min_f>0</current_temperature_min_f>
+		<current_temperature_max_f>600</current_temperature_max_f>
+		<current_temperature_resolution_c>1</current_temperature_resolution_c>
+		<current_temperature_resolution_f>1</current_temperature_resolution_f>
+		<setpoint_resolution_c>1</setpoint_resolution_c>
+		<setpoint_resolution_f>5</setpoint_resolution_f>
+		<setpoint_single_resolution_c>1</setpoint_single_resolution_c>
+		<setpoint_single_resolution_f>5</setpoint_single_resolution_f>
+		<setpoint_single_min_c>38</setpoint_single_min_c>
+		<setpoint_single_max_c>288</setpoint_single_max_c>
+		<setpoint_single_min_f>100</setpoint_single_min_f>
+		<setpoint_single_max_f>550</setpoint_single_max_f>
+		<setpoint_heat_min_c>38</setpoint_heat_min_c>
+		<setpoint_heat_max_c>288</setpoint_heat_max_c>
+		<setpoint_heat_min_f>100</setpoint_heat_min_f>
+		<setpoint_heat_max_f>550</setpoint_heat_max_f>
+		<setpoint_heat_resolution_c>1</setpoint_heat_resolution_c>
+		<setpoint_heat_resolution_f>5</setpoint_heat_resolution_f>
+		<hvac_modes>Off,Bake,Convect Bake,Convect Roast,Convect Pastry,Probe Bake,Probe Convect Bake,Probe Convect Roast,Broil,Convect Broil,Air Fry,Keep Warm,Proof,Rapid Proof,Sabbath Bake</hvac_modes>
+		<hold_modes>Off,15 Minutes,30 Minutes,45 Minutes,1 Hour,1 Hour 30 Minutes,2 Hours,3 Hours,4 Hours,6 Hours,8 Hours,11 Hours 59 Minutes,Hold Until</hold_modes>
+		<dimmer>False</dimmer>
+		<set_level>False</set_level>
+		<ramp_level>False</ramp_level>
+		<on_off>True</on_off>
+		<min_max>False</min_max>
+		<click_rates>False</click_rates>
+		<hold_rates>False</hold_rates>
+		<cold_start>False</cold_start>
+		<has_leds>False</has_leds>
+		<hide_proxy_properties>True</hide_proxy_properties>
+		<reduced_als_support>True</reduced_als_support>
+		<advanced_scene_support>False</advanced_scene_support>
+		<buttons_are_virtual>False</buttons_are_virtual>
+		<hvac_states>Off,Preheating,Bake,Convect Bake,Convect Roast,Convect Pastry,Probe Bake,Probe Convect Bake,Probe Convect Roast,Broil,Convect Broil,Air Fry,Keep Warm,Proof,Rapid Proof,Sabbath Bake</hvac_states>
+	</capabilities>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Preheat Complete</name>
+			<description>NAME: The oven reached its set temperature</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Cooking Started</name>
+			<description>NAME: The oven started a cook</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Oven Turned Off</name>
+			<description>NAME: The oven finished or was turned off</description>
+		</event>
+		<event>
+			<id>4</id>
+			<name>Door Opened</name>
+			<description>NAME: The oven door was opened</description>
+		</event>
+		<event>
+			<id>5</id>
+			<name>Door Closed</name>
+			<description>NAME: The oven door was closed</description>
+		</event>
+		<event>
+			<id>6</id>
+			<name>Light On</name>
+			<description>NAME: The oven light turned on</description>
+		</event>
+		<event>
+			<id>7</id>
+			<name>Light Off</name>
+			<description>NAME: The oven light turned off</description>
+		</event>
+		<event>
+			<id>8</id>
+			<name>Oven Online</name>
+			<description>NAME: The oven is connected to the cloud</description>
+		</event>
+		<event>
+			<id>9</id>
+			<name>Oven Offline</name>
+			<description>NAME: The oven stopped responding</description>
+		</event>
+		<event>
+			<id>10</id>
+			<name>Command Failed</name>
+			<description>NAME: The oven did not accept a command</description>
+		</event>
+		<event>
+			<id>11</id>
+			<name>Probe Plugged In</name>
+			<description>NAME: The meat probe was plugged in</description>
+		</event>
+		<event>
+			<id>12</id>
+			<name>Probe Removed</name>
+			<description>NAME: The meat probe was unplugged</description>
+		</event>
+		<event>
+			<id>13</id>
+			<name>Probe Target Reached</name>
+			<description>NAME: The meat probe reached its target temperature</description>
+		</event>
+		<event>
+			<id>14</id>
+			<name>Sabbath Mode On</name>
+			<description>NAME: Sabbath mode was turned on</description>
+		</event>
+		<event>
+			<id>15</id>
+			<name>Sabbath Mode Off</name>
+			<description>NAME: Sabbath mode was turned off</description>
+		</event>
+	</events>
+	<connections>
+		<connection proxybindingid="5001">
+			<id>5001</id>
+			<facing>6</facing>
+			<connectionname>Thermostat</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<hidden>True</hidden>
+			<classes>
+				<class>
+					<classname>THERMOSTAT</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection proxybindingid="5002">
+			<id>5002</id>
+			<facing>6</facing>
+			<connectionname>Oven Light</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<hidden>True</hidden>
+			<classes>
+				<class>
+					<classname>LIGHT_V2</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>300</id>
+			<facing>6</facing>
+			<connectionname>Oven Light Toggle Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>301</id>
+			<facing>6</facing>
+			<connectionname>Oven Light On Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>302</id>
+			<facing>6</facing>
+			<connectionname>Oven Light Off Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+	</connections>
+	<composer_categories>
+		<category>Comfort</category>
+	</composer_categories>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Refresh</name>
+				<command>Refresh</command>
+			</action>
+			<action>
+				<name>Toggle Oven Light</name>
+				<command>LightToggle</command>
+			</action>
+			<action>
+				<name>Turn Oven Off</name>
+				<command>Off</command>
+			</action>
+			<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<commands>
+			<command>
+				<name>Start Cook</name>
+				<description>Start NAME in PARAM1 at PARAM2 F</description>
+				<params>
+					<param>
+						<name>Cook Mode</name>
+						<type>LIST</type>
+						<items>
+							<item>Bake</item>
+							<item>Convect Bake</item>
+							<item>Convect Roast</item>
+							<item>Convect Pastry</item>
+							<item>Probe Bake</item>
+							<item>Probe Convect Bake</item>
+							<item>Probe Convect Roast</item>
+							<item>Broil</item>
+							<item>Convect Broil</item>
+							<item>Air Fry</item>
+							<item>Keep Warm</item>
+							<item>Proof</item>
+							<item>Rapid Proof</item>
+							<item>Sabbath Bake</item>
+						</items>
+					</param>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>100</minimum>
+						<maximum>550</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Temperature</name>
+				<description>Set NAME to PARAM1 F</description>
+				<params>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>100</minimum>
+						<maximum>550</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Probe Target</name>
+				<description>Set NAME probe target to PARAM1 F</description>
+				<params>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>130</minimum>
+						<maximum>185</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Cook Time</name>
+				<description>Set NAME cook time to PARAM1 h PARAM2 min</description>
+				<params>
+					<param>
+						<name>Hours</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>0</minimum>
+						<maximum>11</maximum>
+					</param>
+					<param>
+						<name>Minutes</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>0</minimum>
+						<maximum>59</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Cancel Cook Time</name>
+				<description>Cancel NAME cook time</description>
+			</command>
+			<command>
+				<name>Sabbath Mode On</name>
+				<description>Turn NAME Sabbath mode on</description>
+			</command>
+			<command>
+				<name>Sabbath Mode Off</name>
+				<description>Turn NAME Sabbath mode off</description>
+			</command>
+			<command>
+				<name>Oven Off</name>
+				<description>Turn NAME off</description>
+			</command>
+			<command>
+				<name>Light On</name>
+				<description>Turn NAME light on</description>
+			</command>
+			<command>
+				<name>Light Off</name>
+				<description>Turn NAME light off</description>
+			</command>
+			<command>
+				<name>Toggle Light</name>
+				<description>Toggle NAME light</description>
+			</command>
+			<command>
+				<name>Refresh Status</name>
+				<description>Refresh NAME now</description>
+			</command>
+		</commands>
+		<properties>
+			<property>
+				<name>Header Oven</name>
+				<type>LABEL</type>
+				<default>Oven</default>
+			</property>
+			<property>
+				<name>Oven</name>
+				<type>DYNAMIC_LIST</type>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Bridge</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Status</name>
+				<type>STRING</type>
+				<default>Looking for the Whirlpool Cloud Agent...</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header State</name>
+				<type>LABEL</type>
+				<default>Current State</default>
+			</property>
+			<property>
+				<name>Cook Mode</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Oven State</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Set Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Oven Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Probe</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Cook Time</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Sabbath Mode</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Sabbath Control</name>
+				<type>LIST</type>
+				<items>
+					<item>Status Only</item>
+					<item>Allow On/Off</item>
+				</items>
+				<default>Status Only</default>
+			</property>
+			<property>
+				<name>Temperature When Off</name>
+				<type>LIST</type>
+				<items>
+					<item>Show 0</item>
+					<item>Show Oven Reading</item>
+				</items>
+				<default>Show 0</default>
+			</property>
+			<property>
+				<name>Oven Light</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Door</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Live Updates</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Cook Modes</name>
+				<type>LABEL</type>
+				<default>Cook Modes on this oven</default>
+			</property>
+			<property>
+				<name>Mode - Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Convect Pastry</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Probe Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Probe Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Probe Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Convect Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Air Fry</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Keep Warm</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Mode - Rapid Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Header When Done</name>
+				<type>LABEL</type>
+				<default>When Done (end of cook time)</default>
+			</property>
+			<property>
+				<name>When Done - Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Convect Pastry</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Probe Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Probe Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Probe Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Convect Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Air Fry</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Keep Warm</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>When Done - Rapid Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Header Light</name>
+				<type>LABEL</type>
+				<default>Oven Light Buttons</default>
+			</property>
+			<property>
+				<name>LED On Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>255,255,255</default>
+			</property>
+			<property>
+				<name>LED Off Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>0,0,0</default>
+			</property>
+			<property>
+				<name>Header Diagnostics</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+			</property>
+			<property>
+				<name>Last Commands Received</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Hold Params</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Error</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>
