@@ -2,6 +2,21 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.6",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Whirlpool Oven Control only: fixes the oversized icon in Composer's System Design list (the tile pointed at the 70/300 px Navigator icon instead of the 16/32 px Composer icon). Updater install, then reopen Composer.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.6",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.6/whirlpool_oven_control.c4z",
+          "sha256": "0e2c1c6401ec64a29814316c217adfad7e92d3337bf63c0cc10b2f3150fd3ea3"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.5",
       "status": "beta",
       "critical": false,

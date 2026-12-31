@@ -6,7 +6,7 @@
 	<model>Whirlpool Oven Control</model>
 	<created>12/30/2026 23:30</created>
 	<modified>12/30/2026 23:30</modified>
-	<version>2026123105</version>
+	<version>2026123106</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>
@@ -14,7 +14,7 @@
 	<small image_source="c4z">icons/device_sm.png</small>
 	<large image_source="c4z">icons/device_lg.png</large>
 	<proxies>
-		<proxy proxybindingid="5001" name="Oven Control" primary="True" image_source="c4z" small_image="icons/off_70.png" large_image="icons/off_300.png">uibutton</proxy>
+		<proxy proxybindingid="5001" name="Oven Control" primary="True" image_source="c4z" small_image="icons/device_sm.png" large_image="icons/device_lg.png">uibutton</proxy>
 	</proxies>
 	<capabilities>
 		<web_view_url proxybindingid="5001">controller://driver/whirlpool_oven_control/index.html</web_view_url>
