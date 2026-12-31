@@ -1,0 +1,117 @@
+summary: |
+  <p><b>Choose one per oven:</b> this driver (one per cavity, as a thermostat), or the page-based <b>Whirlpool Oven Control</b> driver. Don't add both for the same oven.</p>
+  <p>Shows one Whirlpool-family (KitchenAid, Whirlpool, Maytag) oven cavity as a thermostat. The cook modes are the thermostat's modes, the setpoint is the oven temperature and the current temperature is the oven's own reading. The oven light can be put in the lighting interface by binding a relay-controlled light driver to it, and can be run from a keypad or switch button. Needs the <b>Whirlpool Cloud Agent</b>.</p>
+setup: |
+  <ol>
+  <li>Add and sign in the Whirlpool Cloud Agent first.</li>
+  <li>Add this driver to the room. Pick the oven in the <b>Oven</b> property. A double oven lists an Upper Oven and a Lower Oven; add one driver for each.</li>
+  <li>Optional, oven light in the lighting interface: add a relay-controlled light driver to the room and bind its relay connection to <b>Oven Light (relay)</b> in Connections. The light follows changes from Control4, the app and the oven.</li>
+  <li>Optional: in Connections, bind a keypad or switch button to <b>Oven Light Toggle Button</b>, <b>Oven Light On Button</b> or <b>Oven Light Off Button</b>. Set the keypad button's LED behaviour to Follow Connection.</li>
+  </ol>
+sections:
+- heading: How it works
+  html: |
+    <table><tr><th>Thermostat</th><th>Oven</th></tr>
+    <tr><td>Mode</td><td>Off, Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake, Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof. Use the Mode - (mode) Yes/No properties to show only the modes this oven has. Picking a mode starts that cook at the current setpoint. Off cancels the cook. Temperatures are sent as set; the driver does not apply a convection conversion.</td></tr>
+    <tr><td>Setpoint</td><td>Oven temperature in 5&deg;F steps. While cooking, a change is sent 1.5 seconds after the last arrow press. While off, the setpoint is kept for the next cook.</td></tr>
+    <tr><td>Range per mode</td><td>Bake, Convect Bake, Convect Roast, Convect Pastry and the Probe modes 175&ndash;500&deg;F, Broil and Convect Broil 450&ndash;550&deg;F, Air Fry 300&ndash;500&deg;F, Keep Warm 150&ndash;200&deg;F, Proof 100&deg;F, Rapid Proof 110&deg;F.</td></tr>
+    <tr><td>Hold</td><td>The oven's cook time: 15 minutes to 11 h 59 min, or Hold Until a time. The oven takes the cook time with the start command, so setting or clearing it restarts the cook with the same mode and temperature. The countdown starts after preheat. The oven must be cooking.</td></tr>
+    <tr><td>Extras</td><td>Probe Target (130&ndash;185&deg;F, used by the Probe modes, shows the probe reading), and a Sabbath Mode button when Sabbath Control is Allow On/Off.</td></tr>
+    <tr><td>State</td><td>Off, Preheating, then the cook mode once the oven is up to temperature.</td></tr>
+    <tr><td>Temperature</td><td>The oven's displayed temperature.</td></tr>
+    <tr><td>"Heat" (generic thermostat programming)</td><td>Starts the last cook mode used.</td></tr>
+    </table>
+    <p><b>Tested</b> on a KitchenAid double oven. The cook modes and their settings were learned from that oven; other models may use different codes, which show as an unrecognised cook mode. Most ovens need Remote Enable turned on at the oven before they accept a start from the cloud. If a command is refused, Last Error says so and <b>Command Failed</b> fires.</p>
+properties:
+  Oven: The oven (and cavity) on the account. Filled in by the agent.
+  Bridge: The agent this driver is using.
+  Status: Connection status.
+  Cook Mode: Cook mode the oven is running, or Off.
+  Oven State: Off, Preheating, Cooking, or the oven's own state text.
+  Set Temperature: Temperature the oven is set to.
+  Oven Temperature: The oven's displayed temperature.
+  Probe: Probe temperature and target, or Not plugged in.
+  Cook Time: Cook time left, or Not set.
+  Sabbath Mode: On or Off.
+  Sabbath Control: 'Status Only (default): Control4 shows Sabbath mode but does not switch it. Allow On/Off: the Extras button and the Sabbath Mode On/Off commands switch it.'
+  Temperature When Off: Show 0 (default) or the oven's leftover display reading while the oven is off.
+  Oven Light: On or Off.
+  Door: Open or Closed.
+  Live Updates: Whether the agent's live connection to the Whirlpool cloud is up. When it is down, the values above may be old.
+  LED On Color: 'Keypad LED color for the light buttons when the light is on (the Off button: when the light is off).'
+  LED Off Color: Keypad LED color for the light buttons when the LED is not lit.
+  Last Commands Received: The last 10 commands from the proxy, buttons and programming.
+  Last Hold Params: What the thermostat sent for the last Hold Until.
+  Last Error: Most recent error, with time.
+  Mode - {cooking mode}: Yes offers this cook mode on the thermostat and in Extras. Set the modes this oven doesn't have to No.
+  When Done - {cooking mode}: 'What the oven does when the cook time ends in this mode: hold the temperature, switch to Keep Warm, or turn off. Shown only for modes set to Yes.'
+actions:
+  Refresh: Finds the agent again and asks the oven for its full status.
+  Toggle Oven Light: Turns the oven light on or off.
+  Turn Oven Off: Cancels the cook and turns the oven off.
+commands:
+  Start Cook: Starts a cook in the chosen mode at the chosen temperature.
+  Set Temperature: Changes the temperature of the running cook.
+  Set Probe Target: Sets the probe target for the Probe modes.
+  Set Cook Time: Sets the cook time. The cook restarts with the same mode and temperature, and the countdown starts after preheat. Only while cooking.
+  Cancel Cook Time: Clears the cook time. The oven keeps cooking.
+  Sabbath Mode On: Turns Sabbath mode on. Needs Sabbath Control set to Allow On/Off.
+  Sabbath Mode Off: Turns Sabbath mode off. Needs Sabbath Control set to Allow On/Off.
+  Oven Off: Cancels the cook and turns the oven off.
+  Light On: Turns the oven light on.
+  Light Off: Turns the oven light off.
+  Toggle Light: Turns the oven light on or off.
+  Refresh Status: Asks the oven for its full status.
+events:
+  Preheat Complete: The oven reaches its set temperature after preheating.
+  Cooking Started: A cook starts, from Control4, the app or the oven.
+  Oven Turned Off: The oven stops cooking.
+  Door Opened: The oven door opens.
+  Door Closed: The oven door closes.
+  Light On: The oven light turns on.
+  Light Off: The oven light turns off.
+  Oven Online: The oven connects to the Whirlpool cloud.
+  Oven Offline: The oven drops off the Whirlpool cloud.
+  Command Failed: A command could not be sent or the oven refused it. Last Error says why.
+  Probe Plugged In: A probe is plugged in.
+  Probe Removed: The probe is unplugged.
+  Probe Target Reached: The probe reaches its target (once per cook).
+  Sabbath Mode On: Sabbath mode turns on.
+  Sabbath Mode Off: Sabbath mode turns off.
+variables:
+  COOK_MODE: Cook mode name, or Off.
+  OVEN_STATE: Oven state text, as in Oven State.
+  TARGET_TEMP_F: Set temperature in F.
+  CURRENT_TEMP_F: Oven temperature in F.
+  IS_COOKING: True while the oven is preheating or cooking.
+  IS_PREHEATING: True while the oven is preheating.
+  IS_ONLINE: True while the oven is connected.
+  LIGHT_ON: True while the oven light is on.
+  DOOR_OPEN: True while the door is open.
+  PROBE_PLUGGED: True while a probe is plugged in.
+  PROBE_TEMP_F: Probe temperature in F.
+  PROBE_TARGET_F: Probe target in F.
+  COOK_TIME_LEFT_MIN: Minutes left on the cook time.
+  SABBATH: True while Sabbath mode is on.
+connections:
+  Thermostat: The thermostat interface on Navigators and in programming.
+  Oven Light (relay): Bind a relay-controlled light driver here. Close turns the light on, open turns it off, toggle or trigger toggles it. Reports closed or opened whenever the light changes.
+  Oven Light Toggle Button: 'Keypad button link: a press toggles the light and the LED shows it.'
+  Oven Light On Button: 'Keypad button link: a press turns the light on and the LED shows it.'
+  Oven Light Off Button: 'Keypad button link: a press turns the light off and the LED is lit while the light is off.'
+connections_note: |
+  <p>Set the keypad button's LED behavior to Follow Connection.</p>
+troubleshooting: |
+  <ul>
+  <li><b>Oven list is empty:</b> check Account Status and Ovens Found on the agent. The oven must be set up in the brand's app.</li>
+  <li><b>Commands fail:</b> turn on Remote Enable at the oven, and check that the app can start the oven.</li>
+  <li><b>Cook mode shows as unrecognised:</b> the oven is running a mode this driver doesn't list. Turn on the agent's Attribute Log, start the mode, and send the Lua output so the mode can be added.</li>
+  </ul>
+history:
+- '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: New Composer icons, drawn for their real size.'
+- '2026.12.30.5: Back to the thermostat only. The Oven Control page moved to its own driver, <b>Whirlpool Oven Control</b> (one per range); choose one of the two. The built-in Oven Light device is replaced by an <b>Oven Light (relay)</b> connection for a relay-controlled light driver, so the light in the lighting interface is optional. <b>Updating a copy added before this version:</b> Control4 does not remove devices on update. If the old Oven Light still shows, its commands keep working for now, but it is no longer supported: bind a relay light to Oven Light (relay), move lighting programming and scenes to it, then remove the old Oven Light. A copy added with 2026.12.30.3 or .4 keeps an Oven Control tile that no longer opens; hide it, or delete and re-add the driver.'
+- '2026.12.30.4: Oven Control page restyled (now in Whirlpool Oven Control).'
+- '2026.12.30.3: Oven Control page tile added (now in Whirlpool Oven Control).'
+- '2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).'
+- '2026.12.30.1: First release as the Whirlpool Oven (previously named KitchenAid Oven, versions 1.0.0&ndash;1.2.3). New driver file, so it is added as a new driver. Adds GitHub updates and a Driver Hub report.'

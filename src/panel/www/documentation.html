@@ -1,11 +1,21 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Oven Control</title>
-<style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Whirlpool Oven Control</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:880px;margin:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin-top:24px;padding-bottom:2px;border-bottom:1px solid #ccc}
+h3{font-size:15px;margin:16px 0 6px}p.meta{color:#666;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}tr.grp td{background:#f7f7f7;font-weight:bold}td.n{white-space:nowrap}
+code{font-family:Consolas,monospace;font-size:14px}ul{padding-left:20px}nav{font-size:14px;color:#555;margin:8px 0 4px}
+nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3px solid #999;padding:6px 10px}</style>
+</head><body>
+<!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Whirlpool Oven Control</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.6</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.7</p>
 <p>A full-screen oven page for one Whirlpool-family (KitchenAid, Whirlpool, Maytag) range or wall oven. On a double oven, both ovens are on the same page. Needs the <b>Whirlpool Cloud Agent</b>.</p>
 <p><b>Choose one per oven:</b> this driver, or the thermostat-based <b>Whirlpool Oven</b> driver (one per cavity). Don't add both for the same oven.</p>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">The page</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
-<h2>Setup</h2>
+<h2 id="setup">Setup</h2>
 <ol>
 <li>Add and sign in the Whirlpool Cloud Agent first.</li>
 <li>Add this driver to the room. Pick the range or wall oven in the <b>Oven</b> property (one driver covers both ovens of a double oven).</li>
@@ -16,7 +26,7 @@
 <li>Optional: bind keypad buttons to the <b>Oven Light Toggle / On / Off Button</b> connections for each oven.</li>
 </ol>
 
-<h2>The page</h2>
+<h2 id="s1">The page</h2>
 <p>At the top: the oven name, Remote Start on or off (as the oven reports it), door open, and an Oven Light button. A drawing of the range marks the oven on screen; each oven's window glows while it heats or while its light is on. Below: the current temperature against the setpoint, preheating and time left. Tap an oven in the drawing or its tab to switch ovens; the Start button names the oven it starts, and settings not yet sent are dropped when switching.</p>
 <ul>
 <li><b>Cook mode</b>: the modes set to Yes for that oven (only Sabbath Bake while Sabbath mode is on), each with its own temperature range.</li>
@@ -26,57 +36,146 @@
 </ul>
 <p>Tile icons: Off, Preheating, Cooking, Cook time done, Door open, Needs attention, Offline. With two ovens the tile shows the busier one.</p>
 
-<h2>Properties</h2>
-<table><tr><th>Property</th><th>Description</th></tr>
-<tr><td>Oven</td><td>The range or wall oven on the account. Filled in by the agent.</td></tr>
-<tr><td>Bridge, Status</td><td>The agent in use and the connection status.</td></tr>
-<tr><td>Upper Oven Name / Lower Oven Name</td><td>Names on the page, the buttons and in the oven report.</td></tr>
-<tr><td>Lower Oven Side</td><td>Left (default) or Right: where the lower cavity is on the range drawing.</td></tr>
-<tr><td>Upper Oven / Lower Oven</td><td>Read-only summary of each oven: state, mode, temperature, door, light.</td></tr>
-<tr><td>Remote Start, Sabbath Mode, Live Updates</td><td>Read-only.</td></tr>
-<tr><td>Sabbath Control</td><td>Status Only (default) or Allow On/Off (shows a Sabbath switch on the page and allows the Sabbath commands).</td></tr>
-<tr><td>Upper/Lower Mode - (mode)</td><td>Yes/No per cook mode and oven.</td></tr>
-<tr><td>Upper/Lower When Done - (mode)</td><td>What the oven does when the cook time ends: Hold Temperature, Keep Warm or Turn Off. Shown only for modes set to Yes.</td></tr>
-<tr><td>LED On Color / LED Off Color</td><td>Keypad LED colours for the light buttons.</td></tr>
-<tr><td>Last Commands Received, Last Error, Debug Mode</td><td>Diagnostics. Debug Mode turns itself off after 10 minutes.</td></tr>
+<h2 id="properties">Properties</h2>
+<table><tr><th>Property</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+<tr class="grp"><td colspan="4">Oven</td></tr>
+<tr><td class="n"><b>Oven</b></td><td>List</td><td></td><td>The range or wall oven on the account. Filled in by the agent.</td></tr>
+<tr><td class="n"><b>Bridge</b></td><td>Read-only</td><td></td><td>The Whirlpool Cloud Agent this driver found, or a note to add one.</td></tr>
+<tr><td class="n"><b>Status</b></td><td>Read-only</td><td></td><td>Connection status.</td></tr>
+<tr><td class="n"><b>Upper Oven Name</b></td><td>Text</td><td>Upper Oven</td><td>Name of the upper (or only) oven on the page, the buttons and in reports.</td></tr>
+<tr><td class="n"><b>Lower Oven Name</b></td><td>Text</td><td>Lower Oven</td><td>Name of the lower oven. Hidden on a single oven.</td></tr>
+<tr><td class="n"><b>Lower Oven Side</b></td><td>Left / Right</td><td>Left</td><td>Left (default) or Right: where the lower cavity is on the range drawing.</td></tr>
+<tr class="grp"><td colspan="4">Current State</td></tr>
+<tr><td class="n"><b>Upper Oven</b></td><td>Read-only</td><td></td><td>Summary of the upper oven: state, mode, temperature, door and light.</td></tr>
+<tr><td class="n"><b>Lower Oven</b></td><td>Read-only</td><td></td><td>Summary of the lower oven.</td></tr>
+<tr><td class="n"><b>Remote Start</b></td><td>Read-only</td><td></td><td>On or Off, as the oven reports it. Start is greyed out on the page while it is Off.</td></tr>
+<tr><td class="n"><b>Sabbath Mode</b></td><td>Read-only</td><td></td><td>On or Off.</td></tr>
+<tr><td class="n"><b>Live Updates</b></td><td>Read-only</td><td></td><td>Whether the agent's live connection to the Whirlpool cloud is up. When it is down, the values above may be old.</td></tr>
+<tr><td class="n"><b>Sabbath Control</b></td><td>Status Only / Allow On/Off</td><td>Status Only</td><td>Status Only (default) or Allow On/Off (shows a Sabbath switch on the page and allows the Sabbath commands).</td></tr>
+<tr class="grp"><td colspan="4">Upper Oven Cook Modes</td></tr>
+<tr><td class="n"><b>Upper Mode - <i>cooking mode</i></b></td><td>Yes / No</td><td>Yes</td><td>Yes offers this cook mode for the upper oven on the page. Set the modes the oven doesn't have to No. One for each: Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake, Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.</td></tr>
+<tr class="grp"><td colspan="4">Upper Oven When Done</td></tr>
+<tr><td class="n"><b>Upper When Done - <i>cooking mode</i></b></td><td>Hold Temperature / Keep Warm / Turn Off</td><td>Hold Temperature</td><td>What the upper oven does when the cook time ends in this mode: hold the temperature, switch to Keep Warm, or turn off. Shown only for modes set to Yes. One for each: Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake, Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.</td></tr>
+<tr class="grp"><td colspan="4">Lower Oven Cook Modes</td></tr>
+<tr><td class="n"><b>Lower Mode - <i>cooking mode</i></b></td><td>Yes / No</td><td>Yes</td><td>Same as Upper Mode, for the lower oven. Hidden on a single oven. One for each: Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake, Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.</td></tr>
+<tr class="grp"><td colspan="4">Lower Oven When Done</td></tr>
+<tr><td class="n"><b>Lower When Done - <i>cooking mode</i></b></td><td>Hold Temperature / Keep Warm / Turn Off</td><td>Hold Temperature</td><td>Same as Upper When Done, for the lower oven. Hidden on a single oven. One for each: Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake, Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.</td></tr>
+<tr class="grp"><td colspan="4">Oven Light Buttons</td></tr>
+<tr><td class="n"><b>LED On Color</b></td><td>Color</td><td>255,255,255</td><td>Keypad LED color for the light buttons when the LED is lit.</td></tr>
+<tr><td class="n"><b>LED Off Color</b></td><td>Color</td><td>0,0,0</td><td>Keypad LED color for the light buttons when the LED is not lit.</td></tr>
+<tr class="grp"><td colspan="4">Diagnostics</td></tr>
+<tr><td class="n"><b>Last Commands Received</b></td><td>Read-only</td><td></td><td>The last commands this driver received, newest first. For troubleshooting.</td></tr>
+<tr><td class="n"><b>Last Error</b></td><td>Read-only</td><td></td><td>Last error message, with the oven it was for.</td></tr>
+<tr><td class="n"><b>Debug Mode</b></td><td>Off / On</td><td>Off</td><td>On writes detailed lines to the Lua output window. Turns itself Off after 10 minutes.</td></tr>
+<tr class="grp"><td colspan="4">Updates</td></tr>
+<tr><td class="n"><b>Current Version</b></td><td>Read-only</td><td></td><td>Version installed now.</td></tr>
+<tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
+<tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
+<tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
 </table>
-<p>On a single oven the Lower settings are hidden.</p>
 
-<h2>Connections</h2>
-<table><tr><th>ID</th><th>Name</th><th>Type</th></tr>
-<tr><td>5001</td><td>Oven Control</td><td>uibutton proxy with the page</td></tr>
-<tr><td>400 / 410</td><td>Upper / Lower Oven Light (relay)</td><td>RELAY. Close = light on, open = light off, toggle or trigger = toggle. Reports closed/opened when the light changes anywhere.</td></tr>
-<tr><td>300-302 / 310-312</td><td>Upper / Lower Oven Light Toggle, On, Off Button</td><td>BUTTON_LINK with LED feedback.</td></tr>
+<h2 id="actions">Actions</h2>
+<p>Buttons on the driver's Actions tab in Composer.</p>
+<table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td class="n"><b>Refresh</b></td><td>Finds the agent again and asks the oven for its full status.</td></tr>
+<tr><td class="n"><b>Turn Upper Oven Off</b></td><td>Cancels the upper oven's cook and turns it off.</td></tr>
+<tr><td class="n"><b>Turn Lower Oven Off</b></td><td>Cancels the lower oven's cook and turns it off.</td></tr>
+<tr><td class="n"><b>Check for Updates</b></td><td>Checks GitHub now and fills <b>Server Version</b> and <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Install Selected Version</b></td><td>Installs the version picked in <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Update to Latest Stable</b></td><td>Installs the newest stable version.</td></tr>
 </table>
 
-<h2>Programming</h2>
-<p>Events for each oven (Upper Oven ... / Lower Oven ...): Preheat Complete, Cooking Started, Turned Off, Cook Time Complete, Door Opened, Door Closed, Light On, Light Off, Probe Plugged In, Probe Removed, Probe Target Reached, Online, Offline. Also Sabbath Mode On/Off and Command Failed.</p>
-<p>Variables for each oven (UPPER_... / LOWER_...): COOK_MODE, OVEN_STATE, TARGET_TEMP_F, CURRENT_TEMP_F, IS_COOKING, IS_PREHEATING, LIGHT_ON, DOOR_OPEN, PROBE_PLUGGED, PROBE_TEMP_F, PROBE_TARGET_F, COOK_TIME_LEFT_MIN. Also IS_ONLINE, SABBATH, REMOTE_START.</p>
-<p>Commands: Start Cook (oven, mode, temperature, cook time), Oven Off, Light On, Light Off, Toggle Light, Set Probe Target, Sabbath Mode On/Off, Refresh Status.</p>
-<p><b>Tested</b>: the cook modes and settings were learned from a KitchenAid double oven. This driver itself is new and not yet confirmed on hardware.</p>
-
-<h2>Updates</h2>
-<p>The driver checks the THEORY GitHub releases for this driver family (control4-whirlpool) shortly after start and every 6 hours.</p>
-<table><tr><th>Property / action</th><th>Description</th></tr>
-<tr><td>Current Version / Server Version</td><td>The installed version, and the newest stable version on the server.</td></tr>
-<tr><td>Available Versions</td><td>Every version newer than the installed one, with its status (beta, release candidate, stable).</td></tr>
-<tr><td>Install Selected Version</td><td>Installs the version picked in Available Versions now.</td></tr>
-<tr><td>Update to Latest Stable</td><td>Installs the newest stable version now.</td></tr>
-<tr><td>Check for Updates</td><td>Checks the server now.</td></tr>
-<tr><td>Automatic Updates / Stable Days</td><td>Off by default. When On, a stable release is installed once it has been stable for Stable Days (default 7), between 2 and 5 AM. A release marked critical installs at the next 2&ndash;5 AM window.</td></tr>
-<tr><td>Update Status</td><td>Result of the last check or install.</td></tr>
+<h2 id="programming">Programming</h2>
+<h3>Commands</h3>
+<table><tr><th>Command</th><th>Parameters</th><th>What it does</th></tr>
+<tr><td class="n"><b>Start Cook</b></td><td><b>Oven</b>: Upper / Lower<br><b>Cook Mode</b>: Bake / Convect Bake / Convect Roast / Convect Pastry / Probe Bake / Probe Convect Bake / Probe Convect Roast / Broil / Convect Broil / Air Fry / Keep Warm / Proof / Rapid Proof / Sabbath Bake<br><b>Temperature F</b>: 100 to 550<br><b>Cook Time Minutes</b>: 0 to 719</td><td>Starts a cook in one oven with the chosen mode, temperature and cook time. The mode must be set to Yes for that oven.</td></tr>
+<tr><td class="n"><b>Oven Off</b></td><td><b>Oven</b>: Upper / Lower</td><td>Cancels the cook in one oven and turns it off.</td></tr>
+<tr><td class="n"><b>Light On</b></td><td><b>Oven</b>: Upper / Lower</td><td>Turns one oven's light on.</td></tr>
+<tr><td class="n"><b>Light Off</b></td><td><b>Oven</b>: Upper / Lower</td><td>Turns one oven's light off.</td></tr>
+<tr><td class="n"><b>Toggle Light</b></td><td><b>Oven</b>: Upper / Lower</td><td>Turns one oven's light on or off.</td></tr>
+<tr><td class="n"><b>Set Probe Target</b></td><td><b>Oven</b>: Upper / Lower<br><b>Temperature F</b>: 130 to 185</td><td>Sets one oven's probe target for the Probe modes.</td></tr>
+<tr><td class="n"><b>Sabbath Mode On</b></td><td>&mdash;</td><td>Turns Sabbath mode on. Needs Sabbath Control set to Allow On/Off.</td></tr>
+<tr><td class="n"><b>Sabbath Mode Off</b></td><td>&mdash;</td><td>Turns Sabbath mode off. Needs Sabbath Control set to Allow On/Off.</td></tr>
+<tr><td class="n"><b>Refresh Status</b></td><td>&mdash;</td><td>Asks the oven for its full status.</td></tr>
 </table>
-<p>Every download is checked against its published checksum. An update replaces the driver file for every device that uses it and keeps bindings and programming. If an install fails, Update Status says so; update the driver in Composer instead.</p>
+<h3>Events</h3>
+<table><tr><th>Event</th><th>When it fires</th></tr>
+<tr><td class="n"><b><i>oven</i> Preheat Complete</b></td><td>That oven reaches its set temperature after preheating. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Cooking Started</b></td><td>A cook starts in that oven, from Control4, the app or the oven. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Turned Off</b></td><td>That oven stops cooking. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Door Opened</b></td><td>That oven's door opens. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Door Closed</b></td><td>That oven's door closes. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Light On</b></td><td>That oven's light turns on. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Light Off</b></td><td>That oven's light turns off. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Probe Plugged In</b></td><td>A probe is plugged into that oven. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Probe Removed</b></td><td>The probe is unplugged from that oven. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Probe Target Reached</b></td><td>That oven's probe reaches its target (once per cook). One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Cook Time Complete</b></td><td>That oven's cook time ends. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Online</b></td><td>That oven connects to the Whirlpool cloud. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b><i>oven</i> Offline</b></td><td>That oven drops off the Whirlpool cloud. One for each: Upper Oven, Lower Oven.</td></tr>
+<tr><td class="n"><b>Sabbath Mode On</b></td><td>Sabbath mode turns on.</td></tr>
+<tr><td class="n"><b>Sabbath Mode Off</b></td><td>Sabbath mode turns off.</td></tr>
+<tr><td class="n"><b>Command Failed</b></td><td>A command could not be sent or the oven refused it. Last Error says why.</td></tr>
+</table>
+<h3>Variables</h3>
+<table><tr><th>Variable</th><th>What it holds</th></tr>
+<tr><td class="n"><b>IS_ONLINE</b></td><td>True while the oven is connected.</td></tr>
+<tr><td class="n"><b>SABBATH</b></td><td>True while Sabbath mode is on.</td></tr>
+<tr><td class="n"><b>REMOTE_START</b></td><td>True while the oven reports Remote Start on.</td></tr>
+<tr><td class="n"><b>PANEL_STATE</b></td><td>Page state (JSON) for the Oven Control page. Not meant for programming.</td></tr>
+<tr><td class="n"><b>UPPER_COOK_MODE, LOWER_COOK_MODE</b></td><td>Cook mode name, or Off.</td></tr>
+<tr><td class="n"><b>UPPER_OVEN_STATE, LOWER_OVEN_STATE</b></td><td>Oven state text.</td></tr>
+<tr><td class="n"><b>UPPER_TARGET_TEMP_F, LOWER_TARGET_TEMP_F</b></td><td>Set temperature in F.</td></tr>
+<tr><td class="n"><b>UPPER_CURRENT_TEMP_F, LOWER_CURRENT_TEMP_F</b></td><td>Oven temperature in F.</td></tr>
+<tr><td class="n"><b>UPPER_IS_COOKING, LOWER_IS_COOKING</b></td><td>True while the oven is preheating or cooking.</td></tr>
+<tr><td class="n"><b>UPPER_IS_PREHEATING, LOWER_IS_PREHEATING</b></td><td>True while the oven is preheating.</td></tr>
+<tr><td class="n"><b>UPPER_LIGHT_ON, LOWER_LIGHT_ON</b></td><td>True while the oven light is on.</td></tr>
+<tr><td class="n"><b>UPPER_DOOR_OPEN, LOWER_DOOR_OPEN</b></td><td>True while the door is open.</td></tr>
+<tr><td class="n"><b>UPPER_PROBE_PLUGGED, LOWER_PROBE_PLUGGED</b></td><td>True while a probe is plugged in.</td></tr>
+<tr><td class="n"><b>UPPER_PROBE_TEMP_F, LOWER_PROBE_TEMP_F</b></td><td>Probe temperature in F.</td></tr>
+<tr><td class="n"><b>UPPER_PROBE_TARGET_F, LOWER_PROBE_TARGET_F</b></td><td>Probe target in F.</td></tr>
+<tr><td class="n"><b>UPPER_COOK_TIME_LEFT_MIN, LOWER_COOK_TIME_LEFT_MIN</b></td><td>Minutes left on the cook time.</td></tr>
+</table>
 
-<h2>Driver Hub</h2>
-<p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
+<h2 id="connections">Connections</h2>
+<table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
+<tr><td class="n">5001</td><td><b>UIBUTTON</b></td><td>Proxy (UIBUTTON)</td><td>The Oven Control page and tile on Navigators.</td></tr>
+<tr><td class="n">400</td><td><b>Upper Oven Light (relay)</b></td><td>Control (RELAY)</td><td>Bind a relay-controlled light driver here for the upper oven light. Close turns it on, open turns it off, toggle or trigger toggles it. Reports closed or opened whenever the light changes.</td></tr>
+<tr><td class="n">300</td><td><b>Upper Oven Light Toggle Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: a press toggles the upper oven light and the LED shows it.</td></tr>
+<tr><td class="n">301</td><td><b>Upper Oven Light On Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: a press turns the upper oven light on and the LED shows it.</td></tr>
+<tr><td class="n">302</td><td><b>Upper Oven Light Off Button</b></td><td>Control (BUTTON_LINK)</td><td>Keypad button link: a press turns the upper oven light off and the LED is lit while it is off.</td></tr>
+<tr><td class="n">410</td><td><b>Lower Oven Light (relay)</b></td><td>Control (RELAY)</td><td>Same as Upper Oven Light (relay), for the lower oven.</td></tr>
+<tr><td class="n">310</td><td><b>Lower Oven Light Toggle Button</b></td><td>Control (BUTTON_LINK)</td><td>Same as the upper toggle button, for the lower oven.</td></tr>
+<tr><td class="n">311</td><td><b>Lower Oven Light On Button</b></td><td>Control (BUTTON_LINK)</td><td>Same as the upper on button, for the lower oven.</td></tr>
+<tr><td class="n">312</td><td><b>Lower Oven Light Off Button</b></td><td>Control (BUTTON_LINK)</td><td>Same as the upper off button, for the lower oven.</td></tr>
+</table>
+<p>Set the keypad button's LED behavior to Follow Connection.</p>
 
-<h2>Version history</h2>
-<p>2026.12.31.6: Fixes the oversized Oven Control icon in Composer's System Design list (the tile used the 70/300 px Navigator icon instead of the 16/32 px Composer icon).</p>
-<p>2026.12.31.5: The range drawing shows what each oven is doing: preheating builds with the temperature, heat from below (Bake) or above (Broil), a turning fan for convect modes and Air Fry, a soft glow for Keep Warm and Proof, the door drawn open, a check when the cook time is done, a red tint for an error, grey when offline. Animations stop under reduced motion.</p>
-<p>2026.12.31.4: The oven light shows in the drawing as a lamp glow from the upper corner of that oven's window, at once on a press. If the oven doesn't confirm within 10 seconds the window goes dark again and Last Error says so.</p>
-<p>2026.12.31.3: Fixes the page's Light button (and Sabbath switch) doing nothing on Navigators that pass the page's on/off as text.</p>
-<p>2026.12.31.2: New tile icons: a shaded stainless range for each state (off, preheating, cooking, cook time done, door open, needs attention, offline).</p>
-<p>2026.12.31.1: New Composer icons, drawn for their real size.</p>
-<p>2026.12.30.5: First release.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><b>Bridge says Not found</b>: add the Whirlpool Cloud Agent and sign in, then run <b>Refresh</b>.</li>
+<li><b>Start is greyed out</b>: the oven reports Remote Start off. Turn Remote Enable on at the oven.</li>
+<li><b>A mode is missing on the page</b>: set that oven's <b>Mode</b> property for it to Yes and refresh Navigators.</li>
+<li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
+</ul>
+
+<h2 id="updates">Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-whirlpool">github.com/theoryav/control4-whirlpool</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
+
+<h2 id="hub">Driver Hub</h2>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Oven Control Report, Page State.</p>
+
+<h2 id="history">Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.7</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
+<tr><td class="n">2026.12.31.6</td><td>Fixes the oversized Oven Control icon in Composer's System Design list (the tile used the 70/300 px Navigator icon instead of the 16/32 px Composer icon).</td></tr>
+<tr><td class="n">2026.12.31.5</td><td>The range drawing shows what each oven is doing: preheating builds with the temperature, heat from below (Bake) or above (Broil), a turning fan for convect modes and Air Fry, a soft glow for Keep Warm and Proof, the door drawn open, a check when the cook time is done, a red tint for an error, grey when offline. Animations stop under reduced motion.</td></tr>
+<tr><td class="n">2026.12.31.4</td><td>The oven light shows in the drawing as a lamp glow from the upper corner of that oven's window, at once on a press. If the oven doesn't confirm within 10 seconds the window goes dark again and Last Error says so.</td></tr>
+<tr><td class="n">2026.12.31.3</td><td>Fixes the page's Light button (and Sabbath switch) doing nothing on Navigators that pass the page's on/off as text.</td></tr>
+<tr><td class="n">2026.12.31.2</td><td>New tile icons: a shaded stainless range for each state (off, preheating, cooking, cook time done, door open, needs attention, offline).</td></tr>
+<tr><td class="n">2026.12.31.1</td><td>New Composer icons, drawn for their real size.</td></tr>
+<tr><td class="n">2026.12.30.5</td><td>First release.</td></tr>
+</table>
 </body></html>

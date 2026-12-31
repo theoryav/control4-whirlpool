@@ -1,12 +1,22 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Cloud Agent</title>
-<style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Whirlpool Cloud Agent</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:880px;margin:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin-top:24px;padding-bottom:2px;border-bottom:1px solid #ccc}
+h3{font-size:15px;margin:16px 0 6px}p.meta{color:#666;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}tr.grp td{background:#f7f7f7;font-weight:bold}td.n{white-space:nowrap}
+code{font-family:Consolas,monospace;font-size:14px}ul{padding-left:20px}nav{font-size:14px;color:#555;margin:8px 0 4px}
+nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3px solid #999;padding:6px 10px}</style>
+</head><body>
+<!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Whirlpool Cloud Agent</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.7</p>
 <p>Signs in to a Whirlpool-family app account (KitchenAid, Whirlpool, Maytag or Consul), finds the Wi-Fi ovens on it and keeps them up to date through Whirlpool's cloud. Add one <b>Whirlpool Oven</b> driver per oven cavity; they find this agent automatically.</p>
 <p>Whirlpool has no public API. This uses the unofficial cloud API that the brand apps use, so a Whirlpool cloud change can break it.</p>
 <p><b>Tested:</b> KitchenAid account (North America) with a KitchenAid double oven. The other brands and the Europe region use the same cloud with their own app sign-in, but have not been tested. Only ovens are supported; ovens on Whirlpool's newer cloud platform (some recent models) are not.</p>
+<nav><a href="#setup">Setup</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
 
-<h2>Setup</h2>
+<h2 id="setup">Setup</h2>
 <ol>
 <li>Set the oven up in the brand's app first, and check that the app can control it.</li>
 <li>Composer Pro &rarr; Agents &rarr; Add &rarr; Whirlpool Cloud Agent.</li>
@@ -17,30 +27,68 @@
 <p>The agent keeps a refresh token, not the password, across reboots. If Whirlpool rejects the token it signs in again with the Email and Password properties. If the cloud can't be reached (for example while the controller's network is still starting after a reboot), Account Status shows <i>retrying</i> and the agent keeps trying, from every 15 seconds up to every 5 minutes, without signing out.</p>
 <p><b>Remote start:</b> most KitchenAid ovens only accept start commands from the cloud when Remote Enable is turned on at the oven's control panel. If it is off, cook commands fail and the oven driver fires <b>Command Failed</b>.</p>
 
-<h2>Properties</h2>
-<table><tr><th>Property</th><th>Description</th></tr>
-<tr><td colspan="2"><b>Account</b></td></tr>
-<tr><td>Brand</td><td>KitchenAid, Whirlpool, Maytag or Consul: the app the account was made in. Each brand app has its own sign-in, so pick the one you log in to. Changing it signs out. Consul and Maytag are North America only in this driver; Europe offers KitchenAid, Whirlpool and Consul.</td></tr>
-<tr><td>Cloud Region</td><td>North America (api.whrcloud.com) or Europe (prod-api.whrcloud.eu). Changing it signs out.</td></tr>
-<tr><td>Email / Password</td><td>App account login. The password is hidden.</td></tr>
-<tr><td>Account Status</td><td>Sign-in status.</td></tr>
-<tr><td colspan="2"><b>Ovens</b></td></tr>
-<tr><td>Ovens Found</td><td>Ovens on the account (owned and shared).</td></tr>
-<tr><td>Live Updates</td><td>State of the live update connection. While it is down the agent polls linked ovens every minute.</td></tr>
-<tr><td>Linked Ovens</td><td>Oven drivers that have registered with the agent.</td></tr>
-<tr><td colspan="2"><b>Diagnostics</b></td></tr>
-<tr><td>Debug Mode</td><td>Logs to the Lua output window. Turns itself off after 10 minutes.</td></tr>
-<tr><td>Last Error</td><td>Most recent error, with time.</td></tr>
-<tr><td>Attribute Log</td><td>When On, prints every raw attribute change from the ovens to the Lua output (for working out codes of modes this driver doesn't know yet).</td></tr>
+<h2 id="properties">Properties</h2>
+<table><tr><th>Property</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+<tr class="grp"><td colspan="4">Account</td></tr>
+<tr><td class="n"><b>Brand</b></td><td>KitchenAid / Whirlpool / Maytag / Consul</td><td>KitchenAid</td><td>KitchenAid, Whirlpool, Maytag or Consul: the app the account was made in. Each brand app has its own sign-in, so pick the one you log in to. Changing it signs out. Consul and Maytag are North America only in this driver; Europe offers KitchenAid, Whirlpool and Consul.</td></tr>
+<tr><td class="n"><b>Cloud Region</b></td><td>North America / Europe</td><td>North America</td><td>North America (api.whrcloud.com) or Europe (prod-api.whrcloud.eu). Changing it signs out.</td></tr>
+<tr><td class="n"><b>Email</b></td><td>Text</td><td></td><td>Email you sign in to the Whirlpool app with.</td></tr>
+<tr><td class="n"><b>Password</b></td><td>Text</td><td></td><td>Password for that account. It is kept only in this property and never reported.</td></tr>
+<tr><td class="n"><b>Account Status</b></td><td>Read-only</td><td></td><td>Sign-in status.</td></tr>
+<tr class="grp"><td colspan="4">Ovens</td></tr>
+<tr><td class="n"><b>Ovens Found</b></td><td>Read-only</td><td></td><td>Ovens on the account (owned and shared).</td></tr>
+<tr><td class="n"><b>Live Updates</b></td><td>Read-only</td><td></td><td>State of the live update connection. While it is down the agent polls linked ovens every minute.</td></tr>
+<tr><td class="n"><b>Linked Ovens</b></td><td>Read-only</td><td></td><td>Oven drivers that have registered with the agent.</td></tr>
+<tr class="grp"><td colspan="4">Diagnostics</td></tr>
+<tr><td class="n"><b>Debug Mode</b></td><td>Off / On</td><td>Off</td><td>On writes detailed lines to the Lua output window. Turns itself Off after 10 minutes.</td></tr>
+<tr><td class="n"><b>Attribute Log</b></td><td>Off / On</td><td>Off</td><td>When On, prints every raw attribute change from the ovens to the Lua output (for working out codes of modes this driver doesn't know yet).</td></tr>
+<tr><td class="n"><b>Last Error</b></td><td>Read-only</td><td></td><td>Last error message.</td></tr>
+<tr class="grp"><td colspan="4">Updates</td></tr>
+<tr><td class="n"><b>Current Version</b></td><td>Read-only</td><td></td><td>Version installed now.</td></tr>
+<tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
+<tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
+<tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
 </table>
 
-<h2>Actions</h2>
-<p><b>Sign In</b>, <b>Refresh Ovens</b> (re-reads the oven list), <b>Reconnect Live Updates</b>, <b>Log Oven Attributes</b> (prints every oven's raw cloud data to the Lua output), <b>Sign Out</b>, plus the update actions below.</p>
+<h2 id="actions">Actions</h2>
+<p>Buttons on the driver's Actions tab in Composer.</p>
+<table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td class="n"><b>Sign In</b></td><td>Signs in with Email and Password and loads the ovens on the account.</td></tr>
+<tr><td class="n"><b>Refresh Ovens</b></td><td>Reads the account's ovens again and updates linked drivers.</td></tr>
+<tr><td class="n"><b>Reconnect Live Updates</b></td><td>Drops and reopens the live update connection to the Whirlpool cloud.</td></tr>
+<tr><td class="n"><b>Log Oven Attributes</b></td><td>Writes every attribute the linked ovens report to the Lua output. For troubleshooting.</td></tr>
+<tr><td class="n"><b>Sign Out</b></td><td>Signs out and forgets the saved sign-in.</td></tr>
+<tr><td class="n"><b>Check for Updates</b></td><td>Checks GitHub now and fills <b>Server Version</b> and <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Install Selected Version</b></td><td>Installs the version picked in <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Update to Latest Stable</b></td><td>Installs the newest stable version.</td></tr>
+</table>
 
-<h2>Events and variables</h2>
-<p>Event <b>Sign-In Failed</b>. Variable <b>SIGNED_IN</b>.</p>
+<h2 id="programming">Programming</h2>
+<h3>Events</h3>
+<table><tr><th>Event</th><th>When it fires</th></tr>
+<tr><td class="n"><b>Sign-In Failed</b></td><td>Signing in fails, for example after a password change. Account Status says why.</td></tr>
+</table>
+<h3>Variables</h3>
+<table><tr><th>Variable</th><th>What it holds</th></tr>
+<tr><td class="n"><b>SIGNED_IN</b></td><td>True while the agent is signed in to the Whirlpool cloud.</td></tr>
+</table>
 
-<h2>Technical reference</h2>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><b>Sign-in fails</b>: check the email and password in the app for your oven's brand. <b>Account Status</b> says what Whirlpool answered, and <b>Sign-In Failed</b> fires.</li>
+<li><b>Oven drivers show old values</b>: run <b>Reconnect Live Updates</b>, then <b>Refresh Ovens</b>.</li>
+<li>Turn Debug Mode on and send the Lua output when reporting a problem.</li>
+</ul>
+
+<h2 id="updates">Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-whirlpool">github.com/theoryav/control4-whirlpool</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
+
+<h2 id="hub">Driver Hub</h2>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Status Report, Oven Attributes.</p>
+
+<h2 id="technical">Technical reference</h2>
 <ul>
 <li>Sign-in: OAuth password grant at <code>/oauth/token</code> with the brand app's client id, then refresh tokens.</li>
 <li>Ovens: <code>/api/v3/appliance/all/account/{id}</code> and shared appliances, filtered to known oven data models (and other cooking appliances that report oven cavities).</li>
@@ -49,29 +97,14 @@
 <li>Oven drivers talk to the agent with WH_HELLO, WH_BYE and WH_COMMAND. The agent answers with WH_OVEN_LIST, WH_STATUS and WH_ERROR.</li>
 </ul>
 
-
-
-<h2>Updates</h2>
-<p>The driver checks the THEORY GitHub releases for this driver family (control4-whirlpool) shortly after start and every 6 hours.</p>
-<table><tr><th>Property / action</th><th>Description</th></tr>
-<tr><td>Current Version / Server Version</td><td>The installed version, and the newest stable version on the server.</td></tr>
-<tr><td>Available Versions</td><td>Every version newer than the installed one, with its status (beta, release candidate, stable).</td></tr>
-<tr><td>Install Selected Version</td><td>Installs the version picked in Available Versions now.</td></tr>
-<tr><td>Update to Latest Stable</td><td>Installs the newest stable version now.</td></tr>
-<tr><td>Check for Updates</td><td>Checks the server now.</td></tr>
-<tr><td>Automatic Updates / Stable Days</td><td>Off by default. When On, a stable release is installed once it has been stable for Stable Days (default 7), between 2 and 5 AM. A release marked critical installs at the next 2&ndash;5 AM window.</td></tr>
-<tr><td>Update Status</td><td>Result of the last check or install.</td></tr>
+<h2 id="history">Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.7</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
+<tr><td class="n">2026.12.31.1</td><td>New Composer icons, drawn for their real size.</td></tr>
+<tr><td class="n">2026.12.30.5</td><td>Also links the new Whirlpool Oven Control driver (one per range, both ovens on one page).</td></tr>
+<tr><td class="n">2026.12.30.4</td><td>Passes the oven's Remote Start setting to the oven drivers.</td></tr>
+<tr><td class="n">2026.12.30.3</td><td>No change to the agent (released with the oven's Oven Control page).</td></tr>
+<tr><td class="n">2026.12.30.2</td><td>After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).</td></tr>
+<tr><td class="n">2026.12.30.1</td><td>First release as the Whirlpool Cloud Agent (previously named KitchenAid Cloud Agent, versions 1.0.0&ndash;1.1.0). New driver file, so it is added as a new driver. Adds GitHub updates, Driver Hub reports and the Consul brand option.</td></tr>
 </table>
-<p>Every download is checked against its published checksum. An update replaces the driver file for every device that uses it and keeps bindings and programming. If an install fails, Update Status says so; update the driver in Composer instead.</p>
-
-<h2>Driver Hub</h2>
-<p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
-
-<h2>Version history</h2>
-<p>2026.12.31.1: New Composer icons, drawn for their real size.</p>
-<p>2026.12.30.5: Also links the new Whirlpool Oven Control driver (one per range, both ovens on one page).</p>
-<p>2026.12.30.4: Passes the oven's Remote Start setting to the oven drivers.</p>
-<p>2026.12.30.3: No change to the agent (released with the oven's Oven Control page).</p>
-<p>2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).</p>
-<p>2026.12.30.1: First release as the Whirlpool Cloud Agent (previously named KitchenAid Cloud Agent, versions 1.0.0&ndash;1.1.0). New driver file, so it is added as a new driver. Adds GitHub updates, Driver Hub reports and the Consul brand option.</p>
 </body></html>

@@ -2,6 +2,31 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.7",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Documentation only: each driver's Documentation tab now uses the same layout, with every property, action, command, event, variable and connection listed and explained. Nothing else changed. Installs as an update.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.7",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.7/whirlpool_oven_control.c4z",
+          "sha256": "4d26518a5f7b4af0bd96ba9f3bc03d97eaf5a2ef51b5565a49c1c127f6403446"
+        },
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2026.12.31.7",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.7/whirlpool_cloud_agent.c4z",
+          "sha256": "94a3849110dbd9df74ed97b00c1fa1f77789c6877ed2ef5f7b89e54164a2efee"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2026.12.31.7",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.7/whirlpool_oven.c4z",
+          "sha256": "3139fab12312000c5d025c7def54cd067e3a7af17d92f1202a83266fd34e1b62"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.6",
       "status": "beta",
       "critical": false,

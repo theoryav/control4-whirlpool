@@ -1,0 +1,58 @@
+summary: |
+  <p>Signs in to a Whirlpool-family app account (KitchenAid, Whirlpool, Maytag or Consul), finds the Wi-Fi ovens on it and keeps them up to date through Whirlpool's cloud. Add one <b>Whirlpool Oven</b> driver per oven cavity; they find this agent automatically.</p>
+  <p>Whirlpool has no public API. This uses the unofficial cloud API that the brand apps use, so a Whirlpool cloud change can break it.</p>
+  <p><b>Tested:</b> KitchenAid account (North America) with a KitchenAid double oven. The other brands and the Europe region use the same cloud with their own app sign-in, but have not been tested. Only ovens are supported; ovens on Whirlpool's newer cloud platform (some recent models) are not.</p>
+setup: |
+  <ol>
+  <li>Set the oven up in the brand's app first, and check that the app can control it.</li>
+  <li>Composer Pro &rarr; Agents &rarr; Add &rarr; Whirlpool Cloud Agent.</li>
+  <li>Set <b>Brand</b> (the app the account was made in), <b>Cloud Region</b>, <b>Email</b> and <b>Password</b>.</li>
+  <li>Run the action <b>Sign In</b> (entering the password also signs in). Account Status changes to <i>Signed in</i>, Ovens Found lists the ovens and Live Updates shows <i>Connected</i>.</li>
+  <li>Add the oven driver you want: either a <b>Whirlpool Oven</b> driver for each oven cavity (thermostat), or one <b>Whirlpool Oven Control</b> driver per range (full-screen page, both ovens). Pick the oven in its <b>Oven</b> property.</li>
+  </ol>
+  <p>The agent keeps a refresh token, not the password, across reboots. If Whirlpool rejects the token it signs in again with the Email and Password properties. If the cloud can't be reached (for example while the controller's network is still starting after a reboot), Account Status shows <i>retrying</i> and the agent keeps trying, from every 15 seconds up to every 5 minutes, without signing out.</p>
+  <p><b>Remote start:</b> most KitchenAid ovens only accept start commands from the cloud when Remote Enable is turned on at the oven's control panel. If it is off, cook commands fail and the oven driver fires <b>Command Failed</b>.</p>
+sections: []
+properties:
+  Brand: 'KitchenAid, Whirlpool, Maytag or Consul: the app the account was made in. Each brand app has its own sign-in, so pick the one you log in to. Changing it signs out. Consul and Maytag are North America only in this driver; Europe offers KitchenAid, Whirlpool and Consul.'
+  Cloud Region: North America (api.whrcloud.com) or Europe (prod-api.whrcloud.eu). Changing it signs out.
+  Email: Email you sign in to the Whirlpool app with.
+  Password: Password for that account. It is kept only in this property and never reported.
+  Account Status: Sign-in status.
+  Ovens Found: Ovens on the account (owned and shared).
+  Live Updates: State of the live update connection. While it is down the agent polls linked ovens every minute.
+  Linked Ovens: Oven drivers that have registered with the agent.
+  Attribute Log: When On, prints every raw attribute change from the ovens to the Lua output (for working out codes of modes this driver doesn't know yet).
+  Last Error: Last error message.
+actions:
+  Sign In: Signs in with Email and Password and loads the ovens on the account.
+  Refresh Ovens: Reads the account's ovens again and updates linked drivers.
+  Reconnect Live Updates: Drops and reopens the live update connection to the Whirlpool cloud.
+  Log Oven Attributes: Writes every attribute the linked ovens report to the Lua output. For troubleshooting.
+  Sign Out: Signs out and forgets the saved sign-in.
+events:
+  Sign-In Failed: Signing in fails, for example after a password change. Account Status says why.
+variables:
+  SIGNED_IN: True while the agent is signed in to the Whirlpool cloud.
+troubleshooting: |
+  <ul>
+  <li><b>Sign-in fails</b>: check the email and password in the app for your oven's brand. <b>Account Status</b> says what Whirlpool answered, and <b>Sign-In Failed</b> fires.</li>
+  <li><b>Oven drivers show old values</b>: run <b>Reconnect Live Updates</b>, then <b>Refresh Ovens</b>.</li>
+  <li>Turn Debug Mode on and send the Lua output when reporting a problem.</li>
+  </ul>
+technical: |
+  <ul>
+  <li>Sign-in: OAuth password grant at <code>/oauth/token</code> with the brand app's client id, then refresh tokens.</li>
+  <li>Ovens: <code>/api/v3/appliance/all/account/{id}</code> and shared appliances, filtered to known oven data models (and other cooking appliances that report oven cavities).</li>
+  <li>State: <code>/api/v1/appliance/{SAID}</code>. Commands: <code>/api/v1/appliance/command</code> (setAttributes).</li>
+  <li>Live updates: STOMP over secure WebSocket at the address from <code>/api/v1/client_auth/webSocketUrl</code>, one subscription per oven. The oven is read every 5 minutes to keep the feed alive.</li>
+  <li>Oven drivers talk to the agent with WH_HELLO, WH_BYE and WH_COMMAND. The agent answers with WH_OVEN_LIST, WH_STATUS and WH_ERROR.</li>
+  </ul>
+history:
+- '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: New Composer icons, drawn for their real size.'
+- '2026.12.30.5: Also links the new Whirlpool Oven Control driver (one per range, both ovens on one page).'
+- '2026.12.30.4: Passes the oven''s Remote Start setting to the oven drivers.'
+- '2026.12.30.3: No change to the agent (released with the oven''s Oven Control page).'
+- '2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).'
+- '2026.12.30.1: First release as the Whirlpool Cloud Agent (previously named KitchenAid Cloud Agent, versions 1.0.0&ndash;1.1.0). New driver file, so it is added as a new driver. Adds GitHub updates, Driver Hub reports and the Consul brand option.'

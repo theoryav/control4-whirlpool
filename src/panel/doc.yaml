@@ -1,0 +1,135 @@
+summary: |
+  <p>A full-screen oven page for one Whirlpool-family (KitchenAid, Whirlpool, Maytag) range or wall oven. On a double oven, both ovens are on the same page. Needs the <b>Whirlpool Cloud Agent</b>.</p>
+  <p><b>Choose one per oven:</b> this driver, or the thermostat-based <b>Whirlpool Oven</b> driver (one per cavity). Don't add both for the same oven.</p>
+setup: |
+  <ol>
+  <li>Add and sign in the Whirlpool Cloud Agent first.</li>
+  <li>Add this driver to the room. Pick the range or wall oven in the <b>Oven</b> property (one driver covers both ovens of a double oven).</li>
+  <li>Name the ovens in <b>Upper Oven Name</b> and <b>Lower Oven Name</b> (for example Right Oven and Left Oven), and set <b>Lower Oven Side</b> to match the range, so the drawing on the page is the right way round.</li>
+  <li>Set the <b>Upper/Lower Mode - (mode)</b> Yes/No properties for the modes each oven has, then refresh Navigators.</li>
+  <li>The <b>Oven Control</b> tile shows under Comfort once when the driver is added. Rename or hide it in Composer like any other tile.</li>
+  <li>Optional, oven light in the lighting interface: add a relay-controlled light driver to the room and bind its relay connection to <b>Upper Oven Light (relay)</b> or <b>Lower Oven Light (relay)</b> in Connections. The light follows changes from the page and the oven.</li>
+  <li>Optional: bind keypad buttons to the <b>Oven Light Toggle / On / Off Button</b> connections for each oven.</li>
+  </ol>
+sections:
+- heading: The page
+  html: |
+    <p>At the top: the oven name, Remote Start on or off (as the oven reports it), door open, and an Oven Light button. A drawing of the range marks the oven on screen; each oven's window glows while it heats or while its light is on. Below: the current temperature against the setpoint, preheating and time left. Tap an oven in the drawing or its tab to switch ovens; the Start button names the oven it starts, and settings not yet sent are dropped when switching.</p>
+    <ul>
+    <li><b>Cook mode</b>: the modes set to Yes for that oven (only Sabbath Bake while Sabbath mode is on), each with its own temperature range.</li>
+    <li><b>Temperature</b>, <b>Cook time</b> (up to 11h 59m; the timer starts after preheat) and <b>Probe target</b> in the Probe modes.</li>
+    <li><b>When cycle complete</b>: Hold temperature, Keep warm or Turn off; the same setting as that oven's When Done property for the mode.</li>
+    <li><b>Start</b> starts the cook with all of these. While cooking, a change shows <b>Update</b>, which restarts the cook with the new settings. <b>Turn Off</b> cancels it. Start is greyed out while the oven reports Remote Start off.</li>
+    </ul>
+    <p>Tile icons: Off, Preheating, Cooking, Cook time done, Door open, Needs attention, Offline. With two ovens the tile shows the busier one.</p>
+properties:
+  Oven: The range or wall oven on the account. Filled in by the agent.
+  Bridge: The Whirlpool Cloud Agent this driver found, or a note to add one.
+  Status: Connection status.
+  Upper Oven Name: Name of the upper (or only) oven on the page, the buttons and in reports.
+  Lower Oven Name: Name of the lower oven. Hidden on a single oven.
+  Lower Oven Side: 'Left (default) or Right: where the lower cavity is on the range drawing.'
+  Upper Oven: 'Summary of the upper oven: state, mode, temperature, door and light.'
+  Lower Oven: Summary of the lower oven.
+  Remote Start: On or Off, as the oven reports it. Start is greyed out on the page while it is Off.
+  Sabbath Mode: On or Off.
+  Live Updates: Whether the agent's live connection to the Whirlpool cloud is up. When it is down, the values above may be old.
+  Sabbath Control: Status Only (default) or Allow On/Off (shows a Sabbath switch on the page and allows the Sabbath commands).
+  LED On Color: Keypad LED color for the light buttons when the LED is lit.
+  LED Off Color: Keypad LED color for the light buttons when the LED is not lit.
+  Last Commands Received: The last commands this driver received, newest first. For troubleshooting.
+  Last Error: Last error message, with the oven it was for.
+  Upper Mode - {cooking mode}: Yes offers this cook mode for the upper oven on the page. Set the modes the oven doesn't have to No.
+  Upper When Done - {cooking mode}: 'What the upper oven does when the cook time ends in this mode: hold the temperature, switch to Keep Warm, or turn off. Shown only for modes set to Yes.'
+  Lower Mode - {cooking mode}: Same as Upper Mode, for the lower oven. Hidden on a single oven.
+  Lower When Done - {cooking mode}: Same as Upper When Done, for the lower oven. Hidden on a single oven.
+actions:
+  Refresh: Finds the agent again and asks the oven for its full status.
+  Turn Upper Oven Off: Cancels the upper oven's cook and turns it off.
+  Turn Lower Oven Off: Cancels the lower oven's cook and turns it off.
+commands:
+  Start Cook: Starts a cook in one oven with the chosen mode, temperature and cook time. The mode must be set to Yes for that oven.
+  Oven Off: Cancels the cook in one oven and turns it off.
+  Light On: Turns one oven's light on.
+  Light Off: Turns one oven's light off.
+  Toggle Light: Turns one oven's light on or off.
+  Set Probe Target: Sets one oven's probe target for the Probe modes.
+  Sabbath Mode On: Turns Sabbath mode on. Needs Sabbath Control set to Allow On/Off.
+  Sabbath Mode Off: Turns Sabbath mode off. Needs Sabbath Control set to Allow On/Off.
+  Refresh Status: Asks the oven for its full status.
+events:
+  Sabbath Mode On: Sabbath mode turns on.
+  Sabbath Mode Off: Sabbath mode turns off.
+  Command Failed: A command could not be sent or the oven refused it. Last Error says why.
+  '{oven} Preheat Complete': That oven reaches its set temperature after preheating.
+  '{oven} Cooking Started': A cook starts in that oven, from Control4, the app or the oven.
+  '{oven} Turned Off': That oven stops cooking.
+  '{oven} Door Opened': That oven's door opens.
+  '{oven} Door Closed': That oven's door closes.
+  '{oven} Light On': That oven's light turns on.
+  '{oven} Light Off': That oven's light turns off.
+  '{oven} Probe Plugged In': A probe is plugged into that oven.
+  '{oven} Probe Removed': The probe is unplugged from that oven.
+  '{oven} Probe Target Reached': That oven's probe reaches its target (once per cook).
+  '{oven} Cook Time Complete': That oven's cook time ends.
+  '{oven} Online': That oven connects to the Whirlpool cloud.
+  '{oven} Offline': That oven drops off the Whirlpool cloud.
+variables:
+  IS_ONLINE: True while the oven is connected.
+  SABBATH: True while Sabbath mode is on.
+  REMOTE_START: True while the oven reports Remote Start on.
+  PANEL_STATE: Page state (JSON) for the Oven Control page. Not meant for programming.
+  COOK_MODE: Cook mode name, or Off.
+  OVEN_STATE: Oven state text.
+  TARGET_TEMP_F: Set temperature in F.
+  CURRENT_TEMP_F: Oven temperature in F.
+  IS_COOKING: True while the oven is preheating or cooking.
+  IS_PREHEATING: True while the oven is preheating.
+  LIGHT_ON: True while the oven light is on.
+  DOOR_OPEN: True while the door is open.
+  PROBE_PLUGGED: True while a probe is plugged in.
+  PROBE_TEMP_F: Probe temperature in F.
+  PROBE_TARGET_F: Probe target in F.
+  COOK_TIME_LEFT_MIN: Minutes left on the cook time.
+connections:
+  UIBUTTON: The Oven Control page and tile on Navigators.
+  Upper Oven Light (relay): Bind a relay-controlled light driver here for the upper oven light. Close turns it on, open turns it off, toggle or trigger toggles it. Reports closed or opened whenever the light changes.
+  Upper Oven Light Toggle Button: 'Keypad button link: a press toggles the upper oven light and the LED shows it.'
+  Upper Oven Light On Button: 'Keypad button link: a press turns the upper oven light on and the LED shows it.'
+  Upper Oven Light Off Button: 'Keypad button link: a press turns the upper oven light off and the LED is lit while it is off.'
+  Lower Oven Light (relay): Same as Upper Oven Light (relay), for the lower oven.
+  Lower Oven Light Toggle Button: Same as the upper toggle button, for the lower oven.
+  Lower Oven Light On Button: Same as the upper on button, for the lower oven.
+  Lower Oven Light Off Button: Same as the upper off button, for the lower oven.
+connections_note: |
+  <p>Set the keypad button's LED behavior to Follow Connection.</p>
+labels:
+  variables:
+    COOK_MODE: UPPER_COOK_MODE, LOWER_COOK_MODE
+    OVEN_STATE: UPPER_OVEN_STATE, LOWER_OVEN_STATE
+    TARGET_TEMP_F: UPPER_TARGET_TEMP_F, LOWER_TARGET_TEMP_F
+    CURRENT_TEMP_F: UPPER_CURRENT_TEMP_F, LOWER_CURRENT_TEMP_F
+    IS_COOKING: UPPER_IS_COOKING, LOWER_IS_COOKING
+    IS_PREHEATING: UPPER_IS_PREHEATING, LOWER_IS_PREHEATING
+    LIGHT_ON: UPPER_LIGHT_ON, LOWER_LIGHT_ON
+    DOOR_OPEN: UPPER_DOOR_OPEN, LOWER_DOOR_OPEN
+    PROBE_PLUGGED: UPPER_PROBE_PLUGGED, LOWER_PROBE_PLUGGED
+    PROBE_TEMP_F: UPPER_PROBE_TEMP_F, LOWER_PROBE_TEMP_F
+    PROBE_TARGET_F: UPPER_PROBE_TARGET_F, LOWER_PROBE_TARGET_F
+    COOK_TIME_LEFT_MIN: UPPER_COOK_TIME_LEFT_MIN, LOWER_COOK_TIME_LEFT_MIN
+troubleshooting: |
+  <ul>
+  <li><b>Bridge says Not found</b>: add the Whirlpool Cloud Agent and sign in, then run <b>Refresh</b>.</li>
+  <li><b>Start is greyed out</b>: the oven reports Remote Start off. Turn Remote Enable on at the oven.</li>
+  <li><b>A mode is missing on the page</b>: set that oven's <b>Mode</b> property for it to Yes and refresh Navigators.</li>
+  <li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
+  </ul>
+history:
+- '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.6: Fixes the oversized Oven Control icon in Composer''s System Design list (the tile used the 70/300 px Navigator icon instead of the 16/32 px Composer icon).'
+- '2026.12.31.5: The range drawing shows what each oven is doing: preheating builds with the temperature, heat from below (Bake) or above (Broil), a turning fan for convect modes and Air Fry, a soft glow for Keep Warm and Proof, the door drawn open, a check when the cook time is done, a red tint for an error, grey when offline. Animations stop under reduced motion.'
+- '2026.12.31.4: The oven light shows in the drawing as a lamp glow from the upper corner of that oven''s window, at once on a press. If the oven doesn''t confirm within 10 seconds the window goes dark again and Last Error says so.'
+- '2026.12.31.3: Fixes the page''s Light button (and Sabbath switch) doing nothing on Navigators that pass the page''s on/off as text.'
+- '2026.12.31.2: New tile icons: a shaded stainless range for each state (off, preheating, cooking, cook time done, door open, needs attention, offline).'
+- '2026.12.31.1: New Composer icons, drawn for their real size.'
+- '2026.12.30.5: First release.'
