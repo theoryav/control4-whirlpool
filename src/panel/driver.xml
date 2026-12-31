@@ -1,0 +1,1206 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. Cloud protocol details: whirlpool-sixth-sense (MIT licence).</copyright>
+	<manufacturer>THEORY</manufacturer>
+	<creator>Steven Stogrin</creator>
+	<name>Whirlpool Oven Control</name>
+	<model>Whirlpool Oven Control</model>
+	<created>12/30/2026 23:30</created>
+	<modified>12/30/2026 23:30</modified>
+	<version>2026123005</version>
+	<control>lua_gen</control>
+	<controlmethod>other</controlmethod>
+	<driver>DriverWorks</driver>
+	<minimum_os_version>3.3.0</minimum_os_version>
+	<small image_source="c4z">icons/device_sm.png</small>
+	<large image_source="c4z">icons/device_lg.png</large>
+	<proxies>
+		<proxy proxybindingid="5001" name="Oven Control" primary="True" image_source="c4z" small_image="icons/off_70.png" large_image="icons/off_300.png">uibutton</proxy>
+	</proxies>
+	<capabilities>
+		<web_view_url proxybindingid="5001">controller://driver/whirlpool_oven_control/index.html</web_view_url>
+		<mobile_web_view_enabled>true</mobile_web_view_enabled>
+		<navigator_display_option proxybindingid="5001">
+			<display_icons>
+				<state id="default">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/off_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/off_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/off_300.png</Icon>
+				</state>
+				<state id="off">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/off_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/off_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/off_300.png</Icon>
+				</state>
+				<state id="preheat">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/preheat_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/preheat_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/preheat_300.png</Icon>
+				</state>
+				<state id="cooking">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/cooking_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/cooking_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/cooking_300.png</Icon>
+				</state>
+				<state id="done">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/done_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/done_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/done_300.png</Icon>
+				</state>
+				<state id="door">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/door_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/door_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/door_300.png</Icon>
+				</state>
+				<state id="error">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/error_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/error_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/error_300.png</Icon>
+				</state>
+				<state id="offline">
+					<Icon height="70" width="70">controller://driver/whirlpool_oven_control/icons/offline_70.png</Icon>
+					<Icon height="90" width="90">controller://driver/whirlpool_oven_control/icons/offline_90.png</Icon>
+					<Icon height="300" width="300">controller://driver/whirlpool_oven_control/icons/offline_300.png</Icon>
+				</state>
+			</display_icons>
+		</navigator_display_option>
+	</capabilities>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Upper Oven Preheat Complete</name>
+			<description>NAME: The upper oven reached its set temperature</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Upper Oven Cooking Started</name>
+			<description>NAME: The upper oven started a cook</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Upper Oven Turned Off</name>
+			<description>NAME: The upper oven turned off</description>
+		</event>
+		<event>
+			<id>4</id>
+			<name>Upper Oven Door Opened</name>
+			<description>NAME: The upper oven door opened</description>
+		</event>
+		<event>
+			<id>5</id>
+			<name>Upper Oven Door Closed</name>
+			<description>NAME: The upper oven door closed</description>
+		</event>
+		<event>
+			<id>6</id>
+			<name>Upper Oven Light On</name>
+			<description>NAME: The upper oven light turned on</description>
+		</event>
+		<event>
+			<id>7</id>
+			<name>Upper Oven Light Off</name>
+			<description>NAME: The upper oven light turned off</description>
+		</event>
+		<event>
+			<id>8</id>
+			<name>Upper Oven Probe Plugged In</name>
+			<description>NAME: The upper oven probe was plugged in</description>
+		</event>
+		<event>
+			<id>9</id>
+			<name>Upper Oven Probe Removed</name>
+			<description>NAME: The upper oven probe was removed</description>
+		</event>
+		<event>
+			<id>10</id>
+			<name>Upper Oven Probe Target Reached</name>
+			<description>NAME: The upper oven probe reached its target</description>
+		</event>
+		<event>
+			<id>11</id>
+			<name>Upper Oven Cook Time Complete</name>
+			<description>NAME: The upper oven cook time finished</description>
+		</event>
+		<event>
+			<id>12</id>
+			<name>Upper Oven Online</name>
+			<description>NAME: The upper oven came online</description>
+		</event>
+		<event>
+			<id>13</id>
+			<name>Upper Oven Offline</name>
+			<description>NAME: The upper oven went offline</description>
+		</event>
+		<event>
+			<id>14</id>
+			<name>Lower Oven Preheat Complete</name>
+			<description>NAME: The lower oven reached its set temperature</description>
+		</event>
+		<event>
+			<id>15</id>
+			<name>Lower Oven Cooking Started</name>
+			<description>NAME: The lower oven started a cook</description>
+		</event>
+		<event>
+			<id>16</id>
+			<name>Lower Oven Turned Off</name>
+			<description>NAME: The lower oven turned off</description>
+		</event>
+		<event>
+			<id>17</id>
+			<name>Lower Oven Door Opened</name>
+			<description>NAME: The lower oven door opened</description>
+		</event>
+		<event>
+			<id>18</id>
+			<name>Lower Oven Door Closed</name>
+			<description>NAME: The lower oven door closed</description>
+		</event>
+		<event>
+			<id>19</id>
+			<name>Lower Oven Light On</name>
+			<description>NAME: The lower oven light turned on</description>
+		</event>
+		<event>
+			<id>20</id>
+			<name>Lower Oven Light Off</name>
+			<description>NAME: The lower oven light turned off</description>
+		</event>
+		<event>
+			<id>21</id>
+			<name>Lower Oven Probe Plugged In</name>
+			<description>NAME: The lower oven probe was plugged in</description>
+		</event>
+		<event>
+			<id>22</id>
+			<name>Lower Oven Probe Removed</name>
+			<description>NAME: The lower oven probe was removed</description>
+		</event>
+		<event>
+			<id>23</id>
+			<name>Lower Oven Probe Target Reached</name>
+			<description>NAME: The lower oven probe reached its target</description>
+		</event>
+		<event>
+			<id>24</id>
+			<name>Lower Oven Cook Time Complete</name>
+			<description>NAME: The lower oven cook time finished</description>
+		</event>
+		<event>
+			<id>25</id>
+			<name>Lower Oven Online</name>
+			<description>NAME: The lower oven came online</description>
+		</event>
+		<event>
+			<id>26</id>
+			<name>Lower Oven Offline</name>
+			<description>NAME: The lower oven went offline</description>
+		</event>
+		<event>
+			<id>27</id>
+			<name>Sabbath Mode On</name>
+			<description>NAME: Sabbath mode turned on</description>
+		</event>
+		<event>
+			<id>28</id>
+			<name>Sabbath Mode Off</name>
+			<description>NAME: Sabbath mode turned off</description>
+		</event>
+		<event>
+			<id>29</id>
+			<name>Command Failed</name>
+			<description>NAME: The oven or cloud refused a command</description>
+		</event>
+	</events>
+	<connections>
+		<connection>
+			<id>5001</id>
+			<facing>6</facing>
+			<connectionname>UIBUTTON</connectionname>
+			<type>2</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>UIBUTTON</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>400</id>
+			<facing>6</facing>
+			<connectionname>Upper Oven Light (relay)</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>RELAY</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>300</id>
+			<facing>6</facing>
+			<connectionname>Upper Oven Light Toggle Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>301</id>
+			<facing>6</facing>
+			<connectionname>Upper Oven Light On Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>302</id>
+			<facing>6</facing>
+			<connectionname>Upper Oven Light Off Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>410</id>
+			<facing>6</facing>
+			<connectionname>Lower Oven Light (relay)</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>RELAY</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>310</id>
+			<facing>6</facing>
+			<connectionname>Lower Oven Light Toggle Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>311</id>
+			<facing>6</facing>
+			<connectionname>Lower Oven Light On Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+		<connection>
+			<id>312</id>
+			<facing>6</facing>
+			<connectionname>Lower Oven Light Off Button</connectionname>
+			<type>1</type>
+			<consumer>False</consumer>
+			<audiosource>False</audiosource>
+			<videosource>False</videosource>
+			<linelevel>False</linelevel>
+			<classes>
+				<class>
+					<classname>BUTTON_LINK</classname>
+				</class>
+			</classes>
+		</connection>
+	</connections>
+	<config>
+		<script file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<actions>
+			<action>
+				<name>Refresh</name>
+				<command>Refresh</command>
+			</action>
+			<action>
+				<name>Turn Upper Oven Off</name>
+				<command>UpperOff</command>
+			</action>
+			<action>
+				<name>Turn Lower Oven Off</name>
+				<command>LowerOff</command>
+			</action>
+			<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+		<commands>
+			<command>
+				<name>Start Cook</name>
+				<description>Start NAME PARAM1 oven: PARAM2 at PARAM3 F for PARAM4 min</description>
+				<params>
+					<param>
+						<name>Oven</name>
+						<type>LIST</type>
+						<items>
+							<item>Upper</item>
+							<item>Lower</item>
+						</items>
+					</param>
+					<param>
+						<name>Cook Mode</name>
+						<type>LIST</type>
+						<items>
+							<item>Bake</item>
+							<item>Convect Bake</item>
+							<item>Convect Roast</item>
+							<item>Convect Pastry</item>
+							<item>Probe Bake</item>
+							<item>Probe Convect Bake</item>
+							<item>Probe Convect Roast</item>
+							<item>Broil</item>
+							<item>Convect Broil</item>
+							<item>Air Fry</item>
+							<item>Keep Warm</item>
+							<item>Proof</item>
+							<item>Rapid Proof</item>
+							<item>Sabbath Bake</item>
+						</items>
+					</param>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>100</minimum>
+						<maximum>550</maximum>
+					</param>
+					<param>
+						<name>Cook Time Minutes</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>0</minimum>
+						<maximum>719</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Oven Off</name>
+				<description>Turn off NAME PARAM1 oven</description>
+				<params>
+					<param>
+						<name>Oven</name>
+						<type>LIST</type>
+						<items>
+							<item>Upper</item>
+							<item>Lower</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Light On</name>
+				<description>Turn on NAME PARAM1 oven light</description>
+				<params>
+					<param>
+						<name>Oven</name>
+						<type>LIST</type>
+						<items>
+							<item>Upper</item>
+							<item>Lower</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Light Off</name>
+				<description>Turn off NAME PARAM1 oven light</description>
+				<params>
+					<param>
+						<name>Oven</name>
+						<type>LIST</type>
+						<items>
+							<item>Upper</item>
+							<item>Lower</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Toggle Light</name>
+				<description>Toggle NAME PARAM1 oven light</description>
+				<params>
+					<param>
+						<name>Oven</name>
+						<type>LIST</type>
+						<items>
+							<item>Upper</item>
+							<item>Lower</item>
+						</items>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Probe Target</name>
+				<description>Set NAME PARAM1 oven probe target to PARAM2 F</description>
+				<params>
+					<param>
+						<name>Oven</name>
+						<type>LIST</type>
+						<items>
+							<item>Upper</item>
+							<item>Lower</item>
+						</items>
+					</param>
+					<param>
+						<name>Temperature F</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>130</minimum>
+						<maximum>185</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Sabbath Mode On</name>
+				<description>Turn NAME Sabbath mode on</description>
+			</command>
+			<command>
+				<name>Sabbath Mode Off</name>
+				<description>Turn NAME Sabbath mode off</description>
+			</command>
+			<command>
+				<name>Refresh Status</name>
+				<description>Refresh NAME now</description>
+			</command>
+		</commands>
+		<properties>
+			<property>
+				<name>Header Oven</name>
+				<type>LABEL</type>
+				<default>Oven</default>
+			</property>
+			<property>
+				<name>Oven</name>
+				<type>DYNAMIC_LIST</type>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Bridge</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Status</name>
+				<type>STRING</type>
+				<default>Looking for the Whirlpool Cloud Agent...</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Upper Oven Name</name>
+				<type>STRING</type>
+				<default>Upper Oven</default>
+			</property>
+			<property>
+				<name>Lower Oven Name</name>
+				<type>STRING</type>
+				<default>Lower Oven</default>
+			</property>
+			<property>
+				<name>Lower Oven Side</name>
+				<type>LIST</type>
+				<items>
+					<item>Left</item>
+					<item>Right</item>
+				</items>
+				<default>Left</default>
+			</property>
+			<property>
+				<name>Header State</name>
+				<type>LABEL</type>
+				<default>Current State</default>
+			</property>
+			<property>
+				<name>Upper Oven</name>
+				<type>STRING</type>
+				<default>-</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Lower Oven</name>
+				<type>STRING</type>
+				<default>-</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Remote Start</name>
+				<type>STRING</type>
+				<default>-</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Sabbath Mode</name>
+				<type>STRING</type>
+				<default>-</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Live Updates</name>
+				<type>STRING</type>
+				<default>-</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Sabbath Control</name>
+				<type>LIST</type>
+				<items>
+					<item>Status Only</item>
+					<item>Allow On/Off</item>
+				</items>
+				<default>Status Only</default>
+			</property>
+			<property>
+				<name>Header Upper Modes</name>
+				<type>LABEL</type>
+				<default>Upper Oven Cook Modes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Convect Pastry</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Probe Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Probe Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Probe Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Convect Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Air Fry</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Keep Warm</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Upper Mode - Rapid Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Header Upper When Done</name>
+				<type>LABEL</type>
+				<default>Upper Oven When Done</default>
+			</property>
+			<property>
+				<name>Upper When Done - Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Convect Pastry</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Probe Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Probe Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Probe Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Convect Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Air Fry</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Keep Warm</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Upper When Done - Rapid Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Header Lower Modes</name>
+				<type>LABEL</type>
+				<default>Lower Oven Cook Modes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Convect Pastry</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Probe Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Probe Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Probe Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Convect Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Air Fry</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Keep Warm</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Lower Mode - Rapid Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+			</property>
+			<property>
+				<name>Header Lower When Done</name>
+				<type>LABEL</type>
+				<default>Lower Oven When Done</default>
+			</property>
+			<property>
+				<name>Lower When Done - Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Convect Pastry</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Probe Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Probe Convect Bake</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Probe Convect Roast</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Convect Broil</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Air Fry</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Keep Warm</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Lower When Done - Rapid Proof</name>
+				<type>LIST</type>
+				<items>
+					<item>Hold Temperature</item>
+					<item>Keep Warm</item>
+					<item>Turn Off</item>
+				</items>
+				<default>Hold Temperature</default>
+			</property>
+			<property>
+				<name>Header Light</name>
+				<type>LABEL</type>
+				<default>Oven Light Buttons</default>
+			</property>
+			<property>
+				<name>LED On Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>255,255,255</default>
+			</property>
+			<property>
+				<name>LED Off Color</name>
+				<type>COLOR_SELECTOR</type>
+				<default>0,0,0</default>
+			</property>
+			<property>
+				<name>Header Diagnostics</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+			</property>
+			<property>
+				<name>Last Commands Received</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Last Error</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+	</config>
+</devicedata>

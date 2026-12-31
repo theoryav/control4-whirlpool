@@ -255,7 +255,7 @@
     (ALL.others || []).forEach(function (o) { list.push(o); });
     return list;
   }
-  function sideOf(o) { return !o.double ? "R" : (o.cavity === "L" ? "L" : "R"); }
+  function sideOf(o) { return o.side || "R"; }
   function pickView() {
     var list = ovens(), found = null;
     list.forEach(function (o) { if (o.id === viewId) found = o; });
@@ -452,7 +452,7 @@
       }
       return;
     }
-    if ((el = closest(t, "data-oven"))) { switchTo(Number(el.getAttribute("data-oven"))); return; }
+    if ((el = closest(t, "data-oven"))) { switchTo(el.getAttribute("data-oven")); return; }
     var door = t;
     while (door && door !== document && door.id !== "doorL" && door.id !== "doorR") door = door.parentNode;
     if (door === document) door = null;
@@ -490,32 +490,32 @@
     return { id: id, name: name, connected: true, text: "Off", cooking: false, preheating: false, mode: "", lastMode: "Bake",
       setpoint: 350, temp: null, probeMin: 130, probeMax: 185, probeTarget: 160, probeIn: false, probeTemp: null,
       cookSet: 0, cookLeft: 0, cookRunning: false, maxCook: 43140, light: false, door: false, sabbath: false, sabbathControl: false,
-      remote: true, cavity: cavity, double: true, error: "",
+      remote: true, side: cavity === "L" ? "L" : "R", double: true, error: "",
       modes: [{ name: "Bake", min: 175, max: 500, probe: false, done: "Hold Temperature" }, { name: "Convect Bake", min: 175, max: 500, probe: false, done: "Hold Temperature" },
               { name: "Convect Roast", min: 175, max: 500, probe: false, done: "Keep Warm" }, { name: "Probe Bake", min: 175, max: 500, probe: true, done: "Hold Temperature" },
               { name: "Keep Warm", min: 150, max: 200, probe: false, done: "Hold Temperature" }, { name: "Proof", min: 100, max: 100, probe: false, done: "Hold Temperature" }]
         .concat(cavity === "U" ? [{ name: "Broil", min: 450, max: 550, probe: false, done: "Hold Temperature" }] : []) };
   }
   function demoPush() {
-    var st = JSON.parse(JSON.stringify(demo[1])); st.v = 1; st.seq = ++demoSeq; st.others = [demo[2]];
+    var st = JSON.parse(JSON.stringify(demo.U)); st.v = 1; st.seq = ++demoSeq; st.others = [demo.L];
     receiveOne(JSON.stringify(st));
   }
   function startDemo() {
     var d = document.createElement("div"); d.className = "demo"; d.textContent = "Preview - not connected to Control4"; document.body.appendChild(d);
-    demo = { 1: demoOven(1, "Left Oven", "L"), 2: demoOven(2, "Right Oven", "U") };
+    demo = { L: demoOven("L", "Left Oven", "L"), U: demoOven("U", "Right Oven", "U") };
     var q = location.hash.replace("#", "");
-    var r = demo[2];
+    var r = demo.U;
     if (q === "cooking" || q === "right") { r.cooking = true; r.mode = "Convect Roast"; r.setpoint = 400; r.temp = 398; r.cookSet = 5400; r.cookLeft = 3120; r.cookRunning = true; r.light = true; r.text = "Cooking"; }
-    if (q === "preheat") { var l = demo[1]; l.cooking = l.preheating = true; l.mode = "Bake"; l.setpoint = 375; l.temp = 240; l.text = "Preheating"; }
-    if (q === "remoteoff") demo[1].remote = false;
+    if (q === "preheat") { var l = demo.L; l.cooking = l.preheating = true; l.mode = "Bake"; l.setpoint = 375; l.temp = 240; l.text = "Preheating"; }
+    if (q === "remoteoff") demo.U.remote = false;
     demoPush();
-    if (q === "cooking" || q === "right") switchTo(2);
+    if (q === "idle" || q === "preheat") switchTo("L");
     if (q === "sheet") openSheet("temp");
     if (q === "modes") openSheet("mode");
   }
   function demoCommand(o) {
     if (!demo) return;
-    var x = demo[o.target] || demo[1];
+    var x = demo[o.target]; if (!x) return;
     if (o.action === "START") { x.cooking = true; x.preheating = true; x.mode = o.mode; x.lastMode = o.mode; x.setpoint = o.temp;
       x.temp = x.temp || 120; x.cookSet = o.cookTime || 0; x.text = "Preheating"; if (o.probe) x.probeTarget = o.probe; }
     else if (o.action === "STOP") { x.cooking = x.preheating = false; x.mode = ""; x.temp = null; x.cookSet = x.cookLeft = 0; x.text = "Off"; }

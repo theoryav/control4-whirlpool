@@ -5,8 +5,8 @@
 	<name>Whirlpool Oven</name>
 	<model>Whirlpool Oven</model>
 	<created>12/30/2026 21:00</created>
-	<modified>12/30/2026 23:00</modified>
-	<version>2026123004</version>
+	<modified>12/30/2026 21:00</modified>
+	<version>2026123005</version>
 	<control>lua_gen</control>
 	<controlmethod>IP</controlmethod>
 	<driver>DriverWorks</driver>
@@ -15,8 +15,6 @@
 	<large image_source="c4z">icons/device_lg.png</large>
 	<proxies>
 		<proxy proxybindingid="5001" primary="True" name="Whirlpool Oven">thermostatV2</proxy>
-		<proxy proxybindingid="5002" name="Oven Light">light_v2</proxy>
-		<proxy proxybindingid="5003" name="Oven Control" image_source="c4z" small_image="icons/page_70.png" large_image="icons/page_300.png">uibutton</proxy>
 	</proxies>
 	<capabilities>
 		<has_temperature>True</has_temperature>
@@ -72,15 +70,6 @@
 		<advanced_scene_support>False</advanced_scene_support>
 		<buttons_are_virtual>False</buttons_are_virtual>
 		<hvac_states>Off,Preheating,Bake,Convect Bake,Convect Roast,Convect Pastry,Probe Bake,Probe Convect Bake,Probe Convect Roast,Broil,Convect Broil,Air Fry,Keep Warm,Proof,Rapid Proof,Sabbath Bake</hvac_states>
-		<web_view_url proxybindingid="5003">controller://driver/whirlpool_oven/index.html</web_view_url>
-		<mobile_web_view_enabled>true</mobile_web_view_enabled>
-		<navigator_display_option proxybindingid="5003">
-			<display_icons>
-				<Icon height="300" width="300">controller://driver/whirlpool_oven/icons/page_300.png</Icon>
-				<Icon height="90" width="90">controller://driver/whirlpool_oven/icons/page_90.png</Icon>
-				<Icon height="70" width="70">controller://driver/whirlpool_oven/icons/page_70.png</Icon>
-			</display_icons>
-		</navigator_display_option>
 	</capabilities>
 	<events>
 		<event>
@@ -176,34 +165,18 @@
 				</class>
 			</classes>
 		</connection>
-		<connection proxybindingid="5002">
-			<id>5002</id>
-			<facing>6</facing>
-			<connectionname>Oven Light</connectionname>
-			<type>2</type>
-			<consumer>False</consumer>
-			<audiosource>False</audiosource>
-			<videosource>False</videosource>
-			<linelevel>False</linelevel>
-			<hidden>True</hidden>
-			<classes>
-				<class>
-					<classname>LIGHT_V2</classname>
-				</class>
-			</classes>
-		</connection>
 		<connection>
-			<id>5003</id>
+			<id>400</id>
 			<facing>6</facing>
-			<connectionname>UIBUTTON OVEN PAGE</connectionname>
-			<type>2</type>
+			<connectionname>Oven Light (relay)</connectionname>
+			<type>1</type>
 			<consumer>False</consumer>
 			<audiosource>False</audiosource>
 			<videosource>False</videosource>
 			<linelevel>False</linelevel>
 			<classes>
 				<class>
-					<classname>UIBUTTON</classname>
+					<classname>RELAY</classname>
 				</class>
 			</classes>
 		</connection>

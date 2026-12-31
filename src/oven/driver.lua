@@ -6,22 +6,22 @@
   the setpoint is the oven temperature (F), and the oven light can be driven
   from a keypad or switch button binding. Talks to the cloud through the
   Whirlpool Cloud Agent, which this driver finds automatically.
-  The oven light is a second proxy (light_v2), so it shows up as its own
-  light in Composer and the Control4 lighting interface.
+  The oven light has a RELAY connection: bind a relay-controlled light driver
+  to it to have the oven light in the lighting interface (optional). Copies
+  added before 2026.12.30.5 had a built-in light device; its commands are
+  still answered while Control4 keeps that device.
 ]]
 
-DRIVER_VERSION = "2026.12.30.4"
+DRIVER_VERSION = "2026.12.30.5"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
 require("theory_updater")
 AGENT_C4Z = "whirlpool_cloud_agent.c4z"
-OVEN_C4Z = "whirlpool_oven.c4z"
 
 local PROXY = 5001
-local LIGHT_PROXY = 5002
-PANEL_PROXY = 5003          -- oven page tile (web view)
-PANEL_URL = "controller://driver/whirlpool_oven/index.html"
+local LIGHT_PROXY = 5002      -- built-in light device of copies added before 2026.12.30.5
+local LIGHT_RELAY = 400
 local BTN_TOGGLE, BTN_ON, BTN_OFF = 300, 301, 302
 local LIGHT_BUTTONS = { BTN_TOGGLE, BTN_ON, BTN_OFF }
 local SETPOINT_DELAY = 1500    -- ms; arrow presses are gathered into one command
@@ -126,8 +126,6 @@ local function SetVar(n, v)
 end
 
 function SetError(msg)
-  S.lastError = { text = tostring(msg), at = os.time() }
-  if PublishPage then pcall(PublishPage) end
   SetProp("Last Error", os.date("%Y-%m-%d %H:%M:%S") .. "  " .. tostring(msg))
   Dbg("ERROR:", msg)
   if HubReporter then HubReporter.Log("error", tostring(msg)) end
@@ -294,7 +292,6 @@ function SendAll()
   PushExtras()
   ReportLightOnline(true)
   ReportLight(true)
-  PublishPage(true)
 end
 
 local function Fire(e) C4:FireEvent(e) end
@@ -312,7 +309,7 @@ function ApplyStatus(p)
     food = f("FOOD"), easy = f("EASY"), proof = f("PROOF"), probeIn = f("PROBE_IN"), probeTarget = f("PROBE_TARGET"),
     probeTemp = f("PROBE_TEMP"), probeDisplay = f("PROBE_DISPLAY"),
     cookSet = f("COOKTIME_SET"), cookLeft = f("COOKTIME_LEFT"), cookState = f("COOKTIME_STATE"),
-    sabbath = p.SABBATH or "", remote = p.REMOTE or "",
+    sabbath = p.SABBATH or "",
   }
   S.st = st
 
@@ -405,7 +402,6 @@ function ApplyStatus(p)
     SetProp("Status", "Connected (unrecognised cook mode " .. st.mode .. ", food " .. st.food .. ", proof " .. st.proof .. ")")
   end
   UpdateLeds()
-  PublishPage()
 end
 
 ---------------------------------------------------------------------------
@@ -453,7 +449,6 @@ function SendStart(m, f)
     attrs[#attrs + 1] = "TimeSetCookTimeSet=0"
   end
   Send("SET", { ATTRS = table.concat(attrs, ";"), START = "1", WHAT = "Start " .. m.name })
-  PublishPage()
 end
 
 function OvenOff()
@@ -463,7 +458,6 @@ function OvenOff()
   end
   S.expect = { mode = "Off", untilT = os.time() + 20 }
   Send("STOP")
-  PublishPage()
 end
 
 function SetMode(mode)
@@ -496,7 +490,6 @@ function Light(on)
   SetVar("LIGHT_ON", on and "1" or "0")
   UpdateLeds()
   Send("LIGHT", { VALUE = on and "1" or "0" })
-  PublishPage()
 end
 
 ---------------------------------------------------------------------------
@@ -726,6 +719,9 @@ function ReportLight(force)
   S.lightLevel = level
   C4:SendToProxy(LIGHT_PROXY, "LIGHT_LEVEL", level, "NOTIFY")
   C4:SendToProxy(LIGHT_PROXY, "LIGHT_BRIGHTNESS_CHANGED", { LIGHT_BRIGHTNESS_CURRENT = level }, "NOTIFY")
+  -- relay feedback for a bound relay light: closed = on
+  C4:SendToProxy(LIGHT_RELAY, level == "100" and "CLOSED" or "OPENED", {}, "NOTIFY")
+  C4:SendToProxy(LIGHT_RELAY, level == "100" and "STATE_CLOSED" or "STATE_OPENED", {}, "NOTIFY")
 end
 
 function ReportLightOnline(force)
@@ -809,8 +805,6 @@ function ReceiveList(p)
     if key then
       items[#items + 1] = name
       S.items[name] = key
-      local said = S.oven:match("^(.-):")
-      if said and key:match("^(.-):") == said and key ~= S.oven then S.double = true end
       if key == S.oven then current = name end
     end
   end
@@ -831,7 +825,6 @@ function ReceiveList(p)
   if not current then items[#items + 1] = "(choose an oven)"; current = "(choose an oven)" end
   C4:UpdatePropertyList("Oven", table.concat(items, ","), current)
   if S.oven == "" then SetProp("Status", "Choose an oven in the Oven property") end
-  PublishPage()
 end
 
 ---------------------------------------------------------------------------
@@ -860,311 +853,8 @@ PROXY_CMDS.WH_EXTRA_PROBE = function(p)
 end
 
 local lastPress = {}
----------------------------------------------------------------------------
--- Oven page (second tile, proxy 5003): a full-screen web page in Navigator.
--- The page reads the PANEL_STATE variable (and DataToUI) and sends
--- C4.sendCommand("PANEL", '{"action":..}'). It only offers what this cavity
--- has: the modes set to Yes, probe target in the Probe modes, cook time,
--- the light, and the Sabbath switch only when Sabbath Control allows it.
----------------------------------------------------------------------------
-local function JsonStr(s)
-  s = tostring(s == nil and "" or s)
-  s = s:gsub('[%c"\\]', function(c)
-    if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
-    return string.format("\\u%04x", c:byte())
-  end)
-  return '"' .. s .. '"'
-end
-local function JsonBool(b) return b and "true" or "false" end
-local function JsonNum(n) return n and tostring(n) or "null" end
-
-function PanelModes()
-  local list = {}
-  if SabbathOn() then
-    local m = ModeByName("Sabbath Bake")
-    return { m }
-  end
-  for _, m in ipairs(EnabledModes()) do list[#list + 1] = m end
-  return list
-end
-
-DONE_NAME = { ["1"] = "Hold Temperature", ["2"] = "Keep Warm", ["3"] = "Turn Off" }
-
--- When Done for one mode, from the page (kept in that mode's property)
-function SetWhenDone(m, v)
-  if not WHEN_DONE[v] then return false end
-  local n = "When Done - " .. m.name
-  if Properties then Properties[n] = v end
-  C4:UpdateProperty(n, v)
-  return true
-end
-
--- the name people see: the thermostat tile's name in Composer, else the cloud oven name
-function TileName()
-  local name
-  pcall(function()
-    local t = C4:GetBoundConsumerDevices(0, PROXY)
-    if type(t) == "table" then for k in pairs(t) do name = C4:GetDeviceDisplayName(tonumber(k)) break end end
-  end)
-  if type(name) ~= "string" or name == "" then name = Prop("Oven") end
-  if name == "" or name:sub(1, 1) == "(" then name = "Oven" end
-  return name
-end
-
-function PanelJson()
-  local st = S.st or {}
-  local cooking = st.state == "1" or st.state == "2"
-  local modes = {}
-  for _, m in ipairs(PanelModes()) do
-    modes[#modes + 1] = "{" .. table.concat({ '"name":' .. JsonStr(m.name), '"min":' .. m.min, '"max":' .. m.max,
-      '"probe":' .. JsonBool(m.probe), '"done":' .. JsonStr(DONE_NAME[WhenDone(m)]) }, ",") .. "}"
-  end
-  local reading = C10ToF(st.temp)
-  local set, left = tonumber(st.cookSet) or 0, tonumber(st.cookLeft) or 0
-  local err = S.lastError and (os.time() - S.lastError.at < 60) and S.lastError.text or ""
-  local name = TileName()
-  local text
-  if S.oven == "" then text = "No oven chosen"
-  elseif not st.online and st.state == nil then text = "Connecting"
-  elseif not S.connected then text = st.online == false and "Oven offline" or "Not connected"
-  else text = STATE_TEXT[st.state] or "Unknown" end
-  return table.concat({
-    '"name":' .. JsonStr(name),
-    '"connected":' .. JsonBool(S.connected == true),
-    '"text":' .. JsonStr(text),
-    '"cooking":' .. JsonBool(cooking),
-    '"preheating":' .. JsonBool(st.state == "1"),
-    '"mode":' .. JsonStr(cooking and S.mode or ""),
-    '"lastMode":' .. JsonStr(S.lastMode),
-    '"setpoint":' .. JsonNum(S.setpoint),
-    '"temp":' .. JsonNum(cooking and reading or nil),
-    '"modes":[' .. table.concat(modes, ",") .. "]",
-    '"probeMin":' .. PROBE_MIN, '"probeMax":' .. PROBE_MAX,
-    '"probeTarget":' .. JsonNum(S.probeTarget),
-    '"probeIn":' .. JsonBool(st.probeIn == "1"),
-    '"probeTemp":' .. JsonNum(S.probeTempF),
-    '"cookSet":' .. ((cooking and set > 0) and set or 0),
-    '"cookLeft":' .. ((cooking and left > 0) and left or 0),
-    '"cookRunning":' .. JsonBool(cooking and (st.cookState == "1" or left > 0)),
-    '"maxCook":' .. MAX_COOK_TIME,
-    '"light":' .. (st.light == "1" and "true" or (st.light == "0" and "false" or "null")),
-    '"door":' .. (st.door == "1" and "true" or (st.door == "0" and "false" or "null")),
-    '"sabbath":' .. JsonBool(st.sabbath == "1"),
-    '"remote":' .. (st.remote == "1" and "true" or (st.remote == "0" and "false" or "null")),
-    '"cavity":' .. JsonStr(Cavity()), '"double":' .. JsonBool(S.double == true),
-    '"sabbathControl":' .. JsonBool(SabbathControl()),
-    '"error":' .. JsonStr(err),
-  }, ",")
-end
-
--- publish to the page when something it shows has changed (or when asked)
-function PublishPage(force)
-  local own = PanelJson()
-  if own ~= S.peerSent then S.peerSent = own; SendPeers(own) end
-  local body = '"id":' .. C4:GetDeviceID() .. "," .. own .. ',"others":[' .. PeerList() .. "]"
-  if not force and body == S.pageBody then return end
-  S.pageBody = body
-  S.pageSeq = (S.pageSeq or 0) + 1
-  local json = '{"v":1,"seq":' .. S.pageSeq .. "," .. body .. "}"
-  S.pageJson = json
-  pcall(C4.SetVariable, C4, "PANEL_STATE", json)
-  pcall(C4.SendDataToUI, C4, "PANEL_STATE", { json = json })
-end
-
-local function PGet(t, k)
-  if t[k] ~= nil then return t[k] end
-  k = k:lower()
-  for key, v in pairs(t) do if tostring(key):lower() == k then return v end end
-  return nil
-end
-
-function PageCommand(tParams)
-  local action = PGet(tParams, "ACTION")
-  if not action then
-    for _, v in pairs(tParams) do
-      if type(v) == "string" and v:find('"action"') then
-        local ok, t = pcall(C4.JsonDecode, C4, v)
-        if ok and type(t) == "table" then tParams = t; action = PGet(t, "ACTION") end
-      end
-    end
-  end
-  action = tostring(action or ""):upper()
-  S.pageSeen = os.date("%Y-%m-%d %H:%M:%S") .. " " .. action
-  if action == "LOG" then
-    local text = tostring(PGet(tParams, "TEXT") or "")
-    S.pageLog = S.pageLog or {}
-    table.insert(S.pageLog, os.date("%H:%M:%S") .. " " .. text)
-    while #S.pageLog > 20 do table.remove(S.pageLog, 1) end
-    if HubReporter then pcall(HubReporter.Log, "info", "Page: " .. text) end
-    Dbg("Page:", text)
-    return
-  end
-  if action == "GET_STATE" or action == "" then PublishPage(true); return end
-  local target = tonumber(PGet(tParams, "TARGET"))
-  if target and target ~= C4:GetDeviceID() then
-    -- for the other cavity: only to a known peer, never run here
-    if S.peers[target] and IsPeerOven(S.peers[target].oven) then
-      local t = {}
-      for k, v in pairs(tParams) do
-        if type(v) ~= "table" and tostring(k):lower() ~= "target" then t[#t + 1] = JsonStr(tostring(k):lower()) .. ":" .. JsonStr(tostring(v)) end
-      end
-      C4:SendToDevice(target, "WH_PEER_CMD", { DEVICE = tostring(C4:GetDeviceID()), JSON = "{" .. table.concat(t, ",") .. "}" }, true)
-      LogCommand("Page " .. action .. " for device " .. target, {})
-    else
-      SetError("The other oven is not available")
-      PublishPage()
-    end
-    return
-  end
-  LogCommand("Page " .. action, tParams)
-  PanelCommand(action, tParams)
-  PublishPage()
-end
-
--- START {mode, temp, probe, cookTime (s)}, STOP, LIGHT {on}, SABBATH {on}, REFRESH
-function PanelCommand(action, p)
-  if action == "START" then
-    local m = ModeByName(PGet(p, "MODE"))
-    local allowed = false
-    for _, x in ipairs(PanelModes()) do if m and x.name == m.name then allowed = true end end
-    if not allowed then SetError("Mode not offered on this oven: " .. tostring(PGet(p, "MODE"))); return end
-    local probe = tonumber(PGet(p, "PROBE"))
-    if m.probe and probe then
-      probe = math.floor(probe / 5 + 0.5) * 5
-      if probe < PROBE_MIN then probe = PROBE_MIN elseif probe > PROBE_MAX then probe = PROBE_MAX end
-      S.probeTarget = probe
-      C4:PersistSetValue("ProbeTarget", tostring(probe))
-      SetVar("PROBE_TARGET_F", probe)
-    end
-    local secs = math.floor(tonumber(PGet(p, "COOKTIME")) or 0)
-    if secs > 0 then
-      if secs < 60 then secs = 60 elseif secs > MAX_COOK_TIME then secs = MAX_COOK_TIME end
-      secs = math.floor(secs / 60) * 60
-    else
-      secs = 0
-    end
-    local wd = PGet(p, "WHENDONE")
-    if wd then SetWhenDone(m, tostring(wd)) end
-    S.cookTime = secs
-    S.holdExpect = os.time() + 20
-    SetHoldMode(secs > 0 and HoldName(secs) or "Off")
-    StartCook(m.name, tonumber(PGet(p, "TEMP")) or S.setpoint)
-    PushExtras()
-  elseif action == "STOP" then
-    S.cookTime = 0
-    OvenOff()
-  elseif action == "LIGHT" then
-    local on = PGet(p, "ON")
-    Light(on == true or on == "true" or on == "1")
-  elseif action == "SABBATH" then
-    local on = PGet(p, "ON")
-    Sabbath(on == true or on == "true" or on == "1")
-  elseif action == "WHEN_DONE" then
-    local m = ModeByName(PGet(p, "MODE"))
-    if not (m and SetWhenDone(m, tostring(PGet(p, "VALUE") or ""))) then SetError("When Done not understood") end
-  elseif action == "REFRESH" then
-    Send("REFRESH")
-  else
-    SetError("Unknown page command " .. action)
-  end
-end
-
-
----------------------------------------------------------------------------
--- Other cavity of the same oven: the page can switch to it. Each oven
--- driver keeps its own state and settings; the page's driver shows the
--- other driver's state and passes commands to it.
----------------------------------------------------------------------------
-S.peers = {}
-
-function OvenDrivers()
-  local ids, me = {}, C4:GetDeviceID()
-  local ok, devs = pcall(C4.GetDevicesByC4iName, C4, OVEN_C4Z)
-  if ok and type(devs) == "table" then
-    for k in pairs(devs) do local id = tonumber(k); if id and id ~= me then ids[#ids + 1] = id end end
-  end
-  return ids
-end
-
-function SendPeers(own, only)
-  local p = { DEVICE = tostring(C4:GetDeviceID()), OVEN = S.oven, JSON = own or PanelJson() }
-  for _, dev in ipairs(only and { only } or OvenDrivers()) do C4:SendToDevice(dev, "WH_PEER_STATE", p, true) end
-end
-
-function PeerHello()
-  for _, dev in ipairs(OvenDrivers()) do C4:SendToDevice(dev, "WH_PEER_HELLO", { DEVICE = tostring(C4:GetDeviceID()) }, true) end
-end
-
--- a peer counts when it is the other cavity of this oven
-function IsPeerOven(key)
-  local said, cav = tostring(key or ""):match("^(.-):(%a)$")
-  return said and said ~= "" and said == S.oven:match("^(.-):") and cav ~= Cavity()
-end
-
-function ReceivePeer(p)
-  local dev = tonumber(p.DEVICE)
-  if not dev then return end
-  if IsPeerOven(p.OVEN) and type(p.JSON) == "string" and p.JSON:sub(1, 1) == '"' then
-    S.peers[dev] = { oven = p.OVEN, json = p.JSON, at = os.time() }
-  else
-    S.peers[dev] = nil
-  end
-  PublishPage()
-end
-
-function PeerList()
-  local out = {}
-  for dev, peer in pairs(S.peers) do
-    if IsPeerOven(peer.oven) then out[#out + 1] = '{"id":' .. dev .. "," .. peer.json .. "}" end
-  end
-  return table.concat(out, ",")
-end
-
----------------------------------------------------------------------------
--- Oven page tile: show it under Comfort in the driver's room once per device.
--- A later choice in Composer (for example hiding it) is left alone.
----------------------------------------------------------------------------
-ShowPanel = { status = "Not run" }
-
-function ShowPanel.proxyId()
-  local id
-  pcall(function()
-    local t = C4:GetBoundConsumerDevices(0, PANEL_PROXY)
-    if type(t) == "table" then for k in pairs(t) do id = tonumber(k) break end end
-  end)
-  return id
-end
-
-function ShowPanel.run()
-  local panel = ShowPanel.proxyId()
-  local room
-  pcall(function() room = tonumber(C4:RoomGetId()) end)
-  if not panel then ShowPanel.status = "Page tile not found"; return false end
-  if not room or room == 0 then ShowPanel.status = "Room not found"; return false end
-  pcall(function()
-    C4:SendToDevice(room, "SET_DEVICE_HIDDEN_STATE", { PROXY_GROUP = "OrderedComfortList", DEVICE_ID = panel, IS_HIDDEN = false })
-  end)
-  ShowPanel.status = "Sent to room " .. room .. " for tile " .. panel
-  if HubReporter then pcall(HubReporter.Log, "info", "Oven page tile " .. ShowPanel.status) end
-  return true
-end
-
-function ShowPanel.firstInit()
-  if C4:PersistGetValue("ComfortShown") == "1" then
-    ShowPanel.status = "Shown once already (left as set in Composer)"
-    return
-  end
-  if ShowPanel.run() then C4:PersistSetValue("ComfortShown", "1") end
-end
-
-function UIRequest(strCommand, tParams)
-  ExecuteCommand(strCommand, tParams or {})
-  return ""
-end
-
 function ReceivedFromProxy(idBinding, strCommand, tParams)
   tParams = tParams or {}
-  if idBinding == PANEL_PROXY then Dbg("Page tile", strCommand); return end
   LogCommand(idBinding .. ":" .. strCommand, tParams)
   if idBinding == PROXY then
     local fn = PROXY_CMDS[strCommand]
@@ -1182,6 +872,17 @@ function ReceivedFromProxy(idBinding, strCommand, tParams)
     end
     return
   end
+  if idBinding == LIGHT_RELAY then
+    if strCommand == "CLOSE" then Light(true)
+    elseif strCommand == "OPEN" then Light(false)
+    elseif strCommand == "TOGGLE" or strCommand == "TRIGGER" then
+      local now = os.time()
+      if lastPress[idBinding] and now - lastPress[idBinding] < 1 then return end
+      lastPress[idBinding] = now
+      Light(nil)
+    elseif strCommand == "GET_STATE" or strCommand == "GET_RELAY_STATE" then ReportLight(true) end
+    return
+  end
   if IsLightButton(idBinding) then
     if strCommand == "DO_PUSH" then
       local now = os.time()
@@ -1197,6 +898,8 @@ end
 function OnBindingChanged(idBinding, strClass, bIsBound)
   if bIsBound and IsLightButton(idBinding) then
     C4:SetTimer(500, function() SendColors(idBinding); UpdateLeds() end)
+  elseif idBinding == LIGHT_RELAY and bIsBound then
+    C4:SetTimer(500, function() ReportLight(true) end)
   elseif (idBinding == PROXY or idBinding == LIGHT_PROXY) and bIsBound then
     SendAll()
   end
@@ -1226,19 +929,6 @@ function ExecuteCommand(strCommand, tParams)
     ReceiveList(tParams); return
   elseif strCommand == "WH_ERROR" then
     SetError(tParams.MESSAGE); Fire("Command Failed"); return
-  elseif strCommand == "WH_PEER_STATE" then
-    ReceivePeer(tParams); return
-  elseif strCommand == "WH_PEER_HELLO" then
-    local dev = tonumber(tParams.DEVICE)
-    if dev then SendPeers(nil, dev) end
-    return
-  elseif strCommand == "WH_PEER_CMD" then
-    local ok, t = pcall(C4.JsonDecode, C4, tostring(tParams.JSON or ""))
-    if ok and type(t) == "table" then t.target = nil; t.TARGET = nil; PageCommand(t) end
-    return
-  elseif strCommand == "PANEL" or strCommand == "GET_STATE" then
-    if strCommand == "GET_STATE" then tParams.ACTION = "GET_STATE" end
-    PageCommand(tParams); return
   end
   LogCommand(strCommand, tParams)
   if strCommand == "LUA_ACTION" then
@@ -1260,19 +950,15 @@ function OnPropertyChanged(strProperty)
       S.oven = key
       C4:PersistSetValue("Oven", key)
       S.st, S.connected = {}, nil
-      S.peers = {}
       Hello()
-      PeerHello()
     end
   elseif strProperty:match("^Mode %- ") then
     Notify("ALLOWED_HVAC_MODES_CHANGED", { MODES = HvacModes() })
     ShowWhenDone()
     S.lastExtras = nil
     PushExtras()
-    PublishPage()
   elseif strProperty == "Sabbath Control" then
     PushExtras()
-    PublishPage()
   elseif strProperty == "Temperature When Off" then
     if S.lastStatus then ApplyStatus(S.lastStatus) end
   elseif strProperty == "LED On Color" or strProperty == "LED Off Color" then
@@ -1291,7 +977,6 @@ function OnDriverInit()
     { "LIGHT_ON", "0", "BOOL" }, { "DOOR_OPEN", "0", "BOOL" },
     { "PROBE_PLUGGED", "0", "BOOL" }, { "PROBE_TEMP_F", "0", "NUMBER" }, { "PROBE_TARGET_F", "160", "NUMBER" },
     { "COOK_TIME_LEFT_MIN", "0", "NUMBER" }, { "SABBATH", "0", "BOOL" },
-    { "PANEL_STATE", "{}", "STRING" },
   }
   for _, v in ipairs(vlist) do C4:AddVariable(v[1], v[2], v[3], true, false) end
 end
@@ -1311,9 +996,6 @@ function OnDriverLateInit()
   SendAll()
   ShowWhenDone()
   C4:SetTimer(3000, function() Hello() end)
-  C4:SetTimer(3500, function() C4:SendToProxy(PANEL_PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
-  C4:SetTimer(5000, function() ShowPanel.firstInit() end)
-  C4:SetTimer(6000, function() PeerHello(); SendPeers() end)
   C4:SetTimer(10000, function() SendAll() end)
   -- re-announce every 5 minutes (covers agent restarts)
   C4:SetTimer(300000, function() Hello() end, true)
@@ -1340,9 +1022,6 @@ function OvenReport()
     "Live Updates: " .. Prop("Live Updates"),
     "Last Error: " .. Prop("Last Error"),
     "Last Commands: " .. Prop("Last Commands Received"),
-    "Oven page: last state " .. (S.pageJson and (#S.pageJson .. " bytes") or "none yet") .. ", last message from page " .. (S.pageSeen or "none yet"),
-    "Oven page tile: " .. tostring(ShowPanel and ShowPanel.status),
-    (S.pageLog and #S.pageLog > 0) and ("Page log: " .. table.concat(S.pageLog, " | ")) or "",
   }
   return table.concat(lines, "\n")
 end
@@ -1355,9 +1034,6 @@ function HubSetup()
       { id = "oven_report", label = "Oven Report", readonly = true,
         description = "Mode, temperatures, probe, cook time, door, light, Sabbath and the raw cloud values",
         run = function() return OvenReport() end },
-      { id = "panel_state", label = "Oven Page State", readonly = true,
-        description = "The JSON state last sent to the oven page tile",
-        run = function() return S.pageJson or "(nothing sent yet)" end },
     },
     state = function()
       return { mode = S.mode, state = S.hvacState, setpoint_f = S.setpoint, temperature_f = S.tempF,

@@ -1,6 +1,6 @@
--- Simulated controller: Whirlpool Cloud Agent + Whirlpool Oven, with a fake Whirlpool cloud.
+-- Simulated controller: Whirlpool Cloud Agent + Whirlpool Oven + Whirlpool Oven Control, with a fake Whirlpool cloud.
 local cjson = require("cjson")
-local AGENT_DIR, OVEN_DIR = arg[1], arg[2]
+local AGENT_DIR, OVEN_DIR, PANEL_DIR = arg[1], arg[2], arg[3] or "panel"
 
 local clock = 0
 local timers = {}
@@ -172,7 +172,10 @@ local function newEnv(name, dir, devId)
     end
   end
   env.print = function(...) end
-  function C4:GetDriverFileName() return name == "agent" and "whirlpool_cloud_agent.c4z" or "whirlpool_oven.c4z" end
+  function C4:GetDriverFileName() return ({ agent = "whirlpool_cloud_agent.c4z", oven = "whirlpool_oven.c4z", panel = "whirlpool_oven_control.c4z" })[name] end
+  function C4:SendDataToUI() end
+  function C4:GetBoundConsumerDevices() return { ["500"] = "Oven Control" } end
+  function C4:RoomGetId() return 9 end
   function C4:GetProxyDevicesByName() return {} end
   -- add-ons in the .c4z root load into this driver's environment, like on a controller
   env.require = function(mod)
@@ -351,6 +354,23 @@ push({ OvenLowerCavity_DisplaySetLightOn = "1" }); advance(200)
 check(lastTo(oven, 5002, "LIGHT_LEVEL") == "100", "light turned on at the oven shows on the light proxy")
 check(lastTo(oven, 5002, "ONLINE_CHANGED").STATE == "true", "light proxy online")
 
+-- light through the relay connection (relay-controlled light driver bound to 400)
+check(lastTo(oven, 400, "CLOSED") ~= nil, "relay reports closed while the light is on")
+oven.ReceivedFromProxy(400, "OPEN", {}); advance(200)
+check(cloud.commands[#cloud.commands].body.OvenLowerCavity_DisplaySetLightOn == "0", "relay OPEN turns the light off")
+check(oven._proxy[#oven._proxy].b == 400 or lastTo(oven, 400, "OPENED") ~= nil, "relay reports opened")
+oven.ReceivedFromProxy(400, "CLOSE", {}); advance(200)
+check(cloud.commands[#cloud.commands].body.OvenLowerCavity_DisplaySetLightOn == "1", "relay CLOSE turns the light on")
+advance(1500)
+nb = #cloud.commands
+oven.ReceivedFromProxy(400, "TRIGGER", {}); oven.ReceivedFromProxy(400, "TOGGLE", {}); advance(200)
+check(#cloud.commands == nb + 1 and cloud.commands[#cloud.commands].body.OvenLowerCavity_DisplaySetLightOn == "0", "relay trigger = one toggle")
+local before = #oven._proxy
+push({ OvenLowerCavity_DisplaySetLightOn = "1" }); advance(200)
+local fb
+for i = before + 1, #oven._proxy do if oven._proxy[i].b == 400 and oven._proxy[i].c == "CLOSED" then fb = true end end
+check(fb, "light turned on at the oven reports closed on the relay")
+
 -- programming commands
 oven.ExecuteCommand("Start Cook", { ["Cook Mode"] = "Air Fry", ["Temperature F"] = "600" }); advance(200)
 check(cloud.commands[#cloud.commands].body.OvenLowerCavity_CycleSetCommonMode == "41" and cloud.commands[#cloud.commands].body.OvenLowerCavity_CycleSetTargetTemp == "2600", "Start Cook Air Fry clamps to 500F (2600)")
@@ -459,41 +479,6 @@ check(last(oven, "ALLOWED_HVAC_MODES_CHANGED").MODES == "Off,Bake,Convect Bake,P
 check(last(oven, "EXTRAS_SETUP_CHANGED").XML:find("WH_EXTRA_PROBE", 1, true) == nil, "no probe Extras without a probe mode")
 check(oven._hidden["When Done - Bake"] == false and oven._hidden["When Done - Broil"] == true, "When Done properties shown only for the oven's modes")
 
--- oven page tile (proxy 5003): state for the page and commands from it
-do
-  local function page() return cjson.decode(oven._vars.PANEL_STATE) end
-  oven.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(200)
-  local p = page()
-  local names = {}
-  for _, m in ipairs(p.modes) do names[#names + 1] = m.name end
-  check(p.v == 1 and p.connected == true and table.concat(names, ",") == "Bake,Convect Bake,Proof", "page lists only the modes set to Yes: " .. table.concat(names, ","))
-  check(p.modes[3].min == 100 and p.modes[3].max == 100 and p.sabbathControl == true and p.light ~= nil, "page gets ranges, Sabbath switch allowed, light state")
-  local seq = p.seq
-  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Bake","temp":377,"cookTime":1800}' }); advance(500)
-  check(body().OvenLowerCavity_CycleSetCommonMode == "2" and body().OvenLowerCavity_CycleSetTargetTemp == "1906"
-    and body().OvenLowerCavity_TimeSetCookTimeSet == "1800" and body().OvenLowerCavity_OpSetOperations == "2", "page Start: Bake 375F with 30 min cook time")
-  check(last(oven, "HOLD_MODE_CHANGED").MODE == "30 Minutes" and last(oven, "HVAC_MODE_CHANGED").MODE == "Bake", "page Start updates the thermostat tile")
-  check(page().seq > seq, "page state re-sent after a command")
-  local n = #cloud.commands
-  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Broil","temp":500}' }); advance(500)
-  check(#cloud.commands == n and page().error:find("not offered", 1, true) ~= nil, "page refuses a mode set to No")
-  oven.ExecuteCommand("PANEL", { ACTION = "LIGHT", ON = "1" }); advance(500)
-  check(oven._vars.LIGHT_ON == "1" and page().light == true, "page light switch")
-  oven.ExecuteCommand("PANEL", { data = '{"action":"WHEN_DONE","mode":"Bake","value":"Keep Warm"}' }); advance(200)
-  check(oven.Properties["When Done - Bake"] == "Keep Warm" and page().modes[1].done == "Keep Warm", "page When cycle complete sets the mode's When Done property")
-  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Bake","temp":350,"whenDone":"Turn Off"}' }); advance(500)
-  check(body().OvenLowerCavity_OpSetCookTimeCompleteAction == "3" and oven.Properties["When Done - Bake"] == "Turn Off", "page Start sends When cycle complete")
-  oven.Properties["When Done - Bake"] = "Hold Temperature"
-  oven.ReceivedFromProxy(5002, "OFF", {}); advance(500)
-  check(page().light == false, "light turned off from the light device shows on the page")
-  push({ XCat_RemoteSetRemoteControlEnable = "1" }); advance(200)
-  check(page().remote == true, "page shows Remote Start on")
-  oven.ExecuteCommand("PANEL", { data = '{"action":"STOP"}' }); advance(500)
-  check(body().OvenLowerCavity_OpSetOperations == "1", "page Off cancels the cook")
-  oven.ExecuteCommand("PANEL", { data = '{"action":"LOG","text":"hello from page"}' })
-  check(oven.OvenReport():find("hello from page", 1, true) ~= nil, "page log shows in the oven report")
-  advance(21000)
-end
 oven.Properties["When Done - Bake"] = "Turn Off"
 oven.ReceivedFromProxy(5001, "SET_MODE_HVAC", { MODE = "Bake" }); advance(2000)
 check(body().OvenLowerCavity_OpSetCookTimeCompleteAction == "3", "When Done - Bake = Turn Off sends complete action 3")
@@ -616,7 +601,7 @@ do
   local function result(action)
     for i = #got, 1, -1 do if got[i].cmd == "HUB_ACTION_RESULT" and got[i].p.ACTION == action then return got[i].p end end
   end
-  check(agent.Properties["Current Version"] == "2026.12.30.4" and oven.Properties["Current Version"] == "2026.12.30.4", "updater shows Current Version 2026.12.30.4")
+  check(agent.Properties["Current Version"] == "2026.12.30.5" and oven.Properties["Current Version"] == "2026.12.30.5", "updater shows Current Version 2026.12.30.5")
   agent.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   local reg
   for _, g in ipairs(got) do if g.cmd == "HUB_REGISTER" then reg = g.p.DATA end end
@@ -632,36 +617,106 @@ do
   oven.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   oven.ExecuteCommand("HUB_RUN_ACTION", { HUB = "300", REQ = "3", ACTION = "oven_report", ARGS = "{}" }); advance(500)
   r = result("oven_report")
-  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.4", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
+  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.5", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
   oven.ExecuteCommand("WH_OVEN_LIST", { ITEMS = "", SIGNED_IN = "1" })
   check(true, "driver messages still reach the driver with the add-ons installed")
 end
 
--- the oven page switches to the other cavity: state from the other oven driver, commands passed to it
+-- Whirlpool Oven Control: one driver for both ovens, page, relay lights, icons
 do
-  local both = function(n)
-    if n == "whirlpool_oven.c4z" then return { ["200"] = "Oven", ["201"] = "Oven 2" } end
+  local all = function(n)
+    if n == "whirlpool_oven.c4z" then return { ["200"] = "Oven" } end
+    if n == "whirlpool_oven_control.c4z" then return { ["210"] = "Oven Control" } end
     if n == "whirlpool_cloud_agent.c4z" then return { ["100"] = "Agent" } end
     return {}
   end
-  local oven2 = newEnv("oven", OVEN_DIR, 201); devs[201] = oven2
-  oven2._route = route; oven2._find = both; oven._find = both; agent._find = both
-  oven2._persist.Oven = "WPR4ABC:U"
-  loadDefaults(oven2, OVEN_DIR)
-  oven2.OnDriverInit(); oven2.OnDriverLateInit(); advance(12000)
-  oven.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(500)
-  local p = cjson.decode(oven._vars.PANEL_STATE)
-  check(p.id == 200 and #p.others == 1 and p.others[1].id == 201 and p.others[1].cavity == "U" and p.cavity == "L", "page has the other cavity's state")
-  oven.ExecuteCommand("PANEL", { data = '{"action":"LIGHT","on":true,"target":201}' }); advance(1000)
-  check(body().OvenUpperCavity_DisplaySetLightOn == "1" and body().OvenLowerCavity_DisplaySetLightOn == nil, "light for the other oven goes to the upper cavity only")
-  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Bake","temp":400,"target":201}' }); advance(1000)
-  check(body().OvenUpperCavity_CycleSetCommonMode == "2" and body().OvenLowerCavity_CycleSetCommonMode == nil, "Start for the other oven starts the upper cavity")
+  local pan = newEnv("panel", PANEL_DIR, 210); devs[210] = pan
+  pan._route = route; pan._find = all; agent._find = all; oven._find = all
+  loadDefaults(pan, PANEL_DIR)
+  pan.Properties["Upper Oven Name"] = "Right Oven"; pan.Properties["Lower Oven Name"] = "Left Oven"
+  pan.OnDriverInit(); pan.OnDriverLateInit(); advance(12000)
+  local function page() return cjson.decode(pan._vars.PANEL_STATE) end
+  local function lastP(b, cmd) return lastTo(pan, b, cmd) end
+  check(pan._persist.Oven == "WPR4ABC", "panel picks the only range on the account by itself")
+  check(pan._lists["Oven"] == "Kitchen  Double", "panel lists the appliance once, not per cavity: " .. tostring(pan._lists["Oven"]))
+  check(agent.Properties["Linked Ovens"]:find("device 210", 1, true) ~= nil, "agent links the Oven Control driver: " .. agent.Properties["Linked Ovens"])
+  ws.agentEnv = agent  -- older agent copies from the restart tests still run timers in this harness
+  cloud.oven.XCat_RemoteSetRemoteControlEnable = "1"; push({ XCat_RemoteSetRemoteControlEnable = "1" }); advance(300)
+  pan.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(300)
+  local p = page()
+  check(p.id == "U" and p.name == "Right Oven" and p.double == true and #p.others == 1 and p.others[1].id == "L" and p.others[1].name == "Left Oven", "page has both ovens with their names")
+  check(p.side == "R" and p.others[1].side == "L", "lower oven drawn on the left by default")
+  check(p.connected == true and p.others[1].connected == true and p.remote == true, "both connected, Remote Start shown")
+  check(pan._hidden["Lower Mode - Bake"] == false, "lower oven settings shown on a double oven")
+  check(lastP(5001, "ICON_CHANGED").icon ~= "offline", "tile icon leaves offline once connected: " .. lastP(5001, "ICON_CHANGED").icon)
+
+  -- Start on the lower oven from the page with cook time and When Done
+  pan.ExecuteCommand("PANEL", { data = '{"action":"START","target":"L","mode":"Bake","temp":377,"cookTime":1800,"whenDone":"Keep Warm"}' }); advance(500)
+  check(body().OvenLowerCavity_CycleSetCommonMode == "2" and body().OvenLowerCavity_CycleSetTargetTemp == "1906" and body().OvenLowerCavity_TimeSetCookTimeSet == "1800"
+    and body().OvenLowerCavity_OpSetCookTimeCompleteAction == "2" and body().OvenUpperCavity_CycleSetCommonMode == nil, "page Start goes to the lower oven only (375F, 30 min, keep warm)")
+  check(pan.Properties["Lower When Done - Bake"] == "Keep Warm" and pan.Properties["Upper When Done - Bake"] ~= "Keep Warm", "When Done is kept per oven")
+  -- page command with no oven is refused
   local n = #cloud.commands
-  oven.ExecuteCommand("PANEL", { data = '{"action":"STOP","target":999}' }); advance(1000)
-  check(#cloud.commands == n, "a command for an unknown oven is not run anywhere")
-  oven2.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(500)
-  local p2 = cjson.decode(oven2._vars.PANEL_STATE)
-  check(p2.id == 201 and p2.others[1] and p2.others[1].id == 200, "the other oven's page can switch back")
+  pan.ExecuteCommand("PANEL", { data = '{"action":"STOP"}' }); advance(500)
+  pan.ExecuteCommand("PANEL", { data = '{"action":"STOP","target":"X"}' }); advance(500)
+  check(#cloud.commands == n and pan.Properties["Last Error"]:find("without an oven", 1, true) ~= nil, "page command without a known oven is not run")
+  -- Mode Yes/No per oven
+  pan.Properties["Upper Mode - Broil"] = "No"; pan.OnPropertyChanged("Upper Mode - Broil")
+  pan.ExecuteCommand("PANEL", { data = '{"action":"START","target":"U","mode":"Broil","temp":500}' }); advance(500)
+  check(#cloud.commands == n, "a mode set to No for that oven is refused")
+  local names = {}
+  for _, m in ipairs(page().modes) do names[m.name] = true end
+  check(not names.Broil and page().others[1].modes[8].name == "Broil", "page lists each oven's own modes")
+  check(pan._hidden["Upper When Done - Broil"] == true and pan._hidden["Lower When Done - Broil"] == false, "When Done shown only for the oven's modes")
+
+  -- status from the cloud: lower preheating -> tile preheat, events and variables per oven
+  push({ OvenLowerCavity_OpStatusState = "1", OvenLowerCavity_CycleSetCommonMode = "2", OvenLowerCavity_CycleSetTargetTemp = "1906", OvenLowerCavity_DisplStatusDisplayTemp = "900" }); advance(300)
+  check(lastP(5001, "ICON_CHANGED").icon == "preheat", "tile shows preheating")
+  check(pan._vars.LOWER_IS_PREHEATING == "1" and pan._vars.UPPER_IS_PREHEATING == "0" and pan._vars.LOWER_COOK_MODE == "Bake", "variables per oven")
+  check(has(pan._events, "Lower Oven Cooking Started"), "Lower Oven Cooking Started event")
+  push({ OvenUpperCavity_OpStatusDoorOpen = "1" }); advance(300)
+  check(lastP(5001, "ICON_CHANGED").icon == "preheat" and has(pan._events, "Upper Oven Door Opened"), "door on the idle oven doesn't hide the busier one")
+  push({ OvenLowerCavity_OpStatusState = "2" }); advance(300)
+  check(lastP(5001, "ICON_CHANGED").icon == "cooking" and has(pan._events, "Lower Oven Preheat Complete"), "tile shows cooking after preheat")
+  push({ OvenLowerCavity_OpStatusState = "0", OvenLowerCavity_CycleSetCommonMode = "0" }); advance(300)
+  check(lastP(5001, "ICON_CHANGED").icon == "door", "both off with a door open: door icon")
+  push({ OvenUpperCavity_OpStatusDoorOpen = "0" }); advance(300)
+  check(lastP(5001, "ICON_CHANGED").icon == "off", "all off: off icon")
+
+  -- relay lights: one per oven, feedback from page and oven
+  pan.ReceivedFromProxy(410, "CLOSE", {}); advance(300)
+  check(body().OvenLowerCavity_DisplaySetLightOn == "1" and body().OvenUpperCavity_DisplaySetLightOn == nil, "lower relay CLOSE turns on the lower light only")
+  check(lastP(410, "CLOSED") ~= nil and page().others[1].light == true, "relay feedback and page follow")
+  pan.ExecuteCommand("PANEL", { data = '{"action":"LIGHT","target":"U","on":true}' }); advance(300)
+  check(body().OvenUpperCavity_DisplaySetLightOn == "1" and lastP(400, "CLOSED") ~= nil, "page light on the upper oven reports closed on its relay")
+  local before = #pan._proxy
+  push({ OvenUpperCavity_DisplaySetLightOn = "0" }); advance(300)
+  local opened
+  for i = before + 1, #pan._proxy do if pan._proxy[i].b == 400 and pan._proxy[i].c == "OPENED" then opened = true end end
+  check(opened, "light turned off at the oven reports opened on the relay")
+  pan.ReceivedFromProxy(310, "DO_PUSH", {}); advance(300)
+  check(body().OvenLowerCavity_DisplaySetLightOn == "0", "lower keypad toggle")
+
+  -- programming commands name the oven
+  pan.ExecuteCommand("Start Cook", { Oven = "Right Oven", ["Cook Mode"] = "Bake", ["Temperature F"] = "400", ["Cook Time Minutes"] = "20" }); advance(300)
+  check(body().OvenUpperCavity_CycleSetCommonMode == "2" and body().OvenUpperCavity_TimeSetCookTimeSet == "1200", "Start Cook by oven name")
+  n = #cloud.commands
+  pan.ExecuteCommand("Oven Off", { Oven = "Middle" }); advance(300)
+  check(#cloud.commands == n, "unknown oven in a command is refused")
+  pan.ExecuteCommand("Oven Off", { Oven = "Upper" }); advance(300)
+  check(body().OvenUpperCavity_OpSetOperations == "1", "Oven Off Upper")
+  pan.ExecuteCommand("WH_ERROR", { MESSAGE = "Remote Enable is off" }); advance(100)
+  check(lastTo(pan, 5001, "ICON_CHANGED").icon == "error" and has(pan._events, "Command Failed"), "a refused cloud command shows Needs attention on the tile")
+  advance(122000)
+  check(lastTo(pan, 5001, "ICON_CHANGED").icon ~= "error", "Needs attention clears after 2 minutes")
+  pan.Properties["Lower Oven Side"] = "Right"; pan.OnPropertyChanged("Lower Oven Side"); advance(100)
+  check(page().side == "L" and page().others[1].side == "R", "Lower Oven Side swaps the drawing")
+
+  -- the thermostat driver still works next to it, and both get status
+  check(oven._vars.LIGHT_ON ~= nil, "thermostat driver still linked")
+  pan.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
+  check(pan.Properties["Current Version"] == "2026.12.30.5", "Oven Control shows Current Version")
+  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.30.5", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
 end
 
 print("agent Update Status: " .. tostring(agent.Properties["Update Status"]) .. " / Server " .. tostring(agent.Properties["Server Version"]))

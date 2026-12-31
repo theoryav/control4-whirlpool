@@ -1,14 +1,15 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Oven</title>
 <style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
 <h1>Whirlpool Oven</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.4</p>
-<p>Shows one Whirlpool-family (KitchenAid, Whirlpool, Maytag) oven cavity as a thermostat. The cook modes are the thermostat's modes, the setpoint is the oven temperature and the current temperature is the oven's own reading. The oven light comes with it as its own Control4 light, and can also be run from a keypad or switch button. Needs the <b>Whirlpool Cloud Agent</b>.</p>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.5</p>
+<p><b>Choose one per oven:</b> this driver (one per cavity, as a thermostat), or the page-based <b>Whirlpool Oven Control</b> driver. Don't add both for the same oven.</p>
+<p>Shows one Whirlpool-family (KitchenAid, Whirlpool, Maytag) oven cavity as a thermostat. The cook modes are the thermostat's modes, the setpoint is the oven temperature and the current temperature is the oven's own reading. The oven light can be put in the lighting interface by binding a relay-controlled light driver to it, and can be run from a keypad or switch button. Needs the <b>Whirlpool Cloud Agent</b>.</p>
 
 <h2>Setup</h2>
 <ol>
 <li>Add and sign in the Whirlpool Cloud Agent first.</li>
 <li>Add this driver to the room. Pick the oven in the <b>Oven</b> property. A double oven lists an Upper Oven and a Lower Oven; add one driver for each.</li>
-<li>The driver adds three devices to the room: the oven (a thermostat), <b>Oven Control</b> (a full-screen oven page) and <b>Oven Light</b> (a light). Oven Control is shown under Comfort once when the driver is added; rename it in Composer (for example "Upper Oven"), or hide it there. Rename or move the light like any other light. It shows in the Lighting interface and in lighting scenes and programming.</li>
+<li>Optional, oven light in the lighting interface: add a relay-controlled light driver to the room and bind its relay connection to <b>Oven Light (relay)</b> in Connections. The light follows changes from Control4, the app and the oven.</li>
 <li>Optional: in Connections, bind a keypad or switch button to <b>Oven Light Toggle Button</b>, <b>Oven Light On Button</b> or <b>Oven Light Off Button</b>. Set the keypad button's LED behaviour to Follow Connection.</li>
 </ol>
 
@@ -24,17 +25,6 @@
 <tr><td>"Heat" (generic thermostat programming)</td><td>Starts the last cook mode used.</td></tr>
 </table>
 <p><b>Tested</b> on a KitchenAid double oven. The cook modes and their settings were learned from that oven; other models may use different codes, which show as an unrecognised cook mode. Most ovens need Remote Enable turned on at the oven before they accept a start from the cloud. If a command is refused, Last Error says so and <b>Command Failed</b> fires.</p>
-
-<h2>Oven Control page</h2>
-<p>A full-screen page for the same oven cavity, next to the thermostat tile. At the top: the oven's name, Remote Start on or off (as the oven reports it), door open, and an Oven Light button. A drawing of the range marks this oven and glows while it heats or while the light is on. Below it, the current temperature against the setpoint, preheating and time left.</p>
-<ul>
-<li><b>Cook mode</b>: the modes set to Yes (only Sabbath Bake while Sabbath mode is on), each with its own temperature range.</li>
-<li><b>Temperature</b>, <b>Cook time</b> (0, then 5 minute steps to 1 hour and 15 minute steps to 11h 59m), and <b>Probe target</b> in the Probe modes.</li>
-<li><b>When cycle complete</b>: Hold temperature, Keep warm or Turn off. This is the same setting as the When Done property for that mode, so a change on the page is kept.</li>
-<li><b>Start</b> starts the cook with all of these at once. While cooking, a change shows <b>Update</b>, which restarts the cook with the new settings. <b>Turn Off</b> cancels the cook. Start is greyed out while the oven reports Remote Start off.</li>
-</ul>
-<p><b>Both ovens on one page:</b> on a double oven with a Whirlpool Oven driver for each cavity, the page shows a tab for each oven and the range drawing marks the one on screen. Tap a tab or the oven in the drawing to switch. Each oven keeps its own modes, settings and light, and the Start button names the oven it starts. Settings not yet sent are dropped when switching. Both oven drivers are still needed (each has its own thermostat, light and settings); one page tile is enough, so the other can be hidden in Composer.</p>
-<p>The oven light on the page and the Oven Light device are the same light: a change in one shows in the other. Nothing needs to be connected.</p>
 
 <h2>Properties</h2>
 <table><tr><th>Property</th><th>Description</th></tr>
@@ -60,8 +50,7 @@
 <h2>Connections</h2>
 <table><tr><th>ID</th><th>Name</th><th>Type</th></tr>
 <tr><td>5001</td><td>Thermostat</td><td>thermostatV2 proxy (hidden)</td></tr>
-<tr><td>5003</td><td>Oven Control</td><td>uibutton proxy with the Oven Control web page.</td></tr>
-<tr><td>5002</td><td>Oven Light</td><td>light_v2 proxy (hidden). An on/off light: On, Off, Toggle, any level above 0 turns it on. Turns grey (offline) when the oven is offline.</td></tr>
+<tr><td>400</td><td>Oven Light (relay)</td><td>RELAY. Close = light on, open = light off, toggle or trigger = toggle. Reports closed/opened when the light changes anywhere.</td></tr>
 <tr><td>300</td><td>Oven Light Toggle Button</td><td>BUTTON_LINK. Press toggles the light. LED shows the light.</td></tr>
 <tr><td>301</td><td>Oven Light On Button</td><td>BUTTON_LINK. Press turns the light on. LED shows the light.</td></tr>
 <tr><td>302</td><td>Oven Light Off Button</td><td>BUTTON_LINK. Press turns the light off. LED is lit while the light is off.</td></tr>
@@ -98,8 +87,9 @@
 <p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
 
 <h2>Version history</h2>
-<p>2026.12.30.4: Oven Control page restyled: Remote Start status, range drawing, pickers, When cycle complete, and switching between the two ovens of a double oven.</p>
-<p>2026.12.30.3: New Oven Control tile: a full-screen oven page with only this oven's modes and controls. Adds a device, so the driver must be deleted and added again to get it.</p>
+<p>2026.12.30.5: Back to the thermostat only. The Oven Control page moved to its own driver, <b>Whirlpool Oven Control</b> (one per range); choose one of the two. The built-in Oven Light device is replaced by an <b>Oven Light (relay)</b> connection for a relay-controlled light driver, so the light in the lighting interface is optional. <b>Updating a copy added before this version:</b> Control4 does not remove devices on update. If the old Oven Light still shows, its commands keep working for now, but it is no longer supported: bind a relay light to Oven Light (relay), move lighting programming and scenes to it, then remove the old Oven Light. A copy added with 2026.12.30.3 or .4 keeps an Oven Control tile that no longer opens; hide it, or delete and re-add the driver.</p>
+<p>2026.12.30.4: Oven Control page restyled (now in Whirlpool Oven Control).</p>
+<p>2026.12.30.3: Oven Control page tile added (now in Whirlpool Oven Control).</p>
 <p>2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).</p>
 <p>2026.12.30.1: First release as the Whirlpool Oven (previously named KitchenAid Oven, versions 1.0.0&ndash;1.2.3). New driver file, so it is added as a new driver. Adds GitHub updates and a Driver Hub report.</p>
 </body></html>

@@ -12,12 +12,13 @@
   Oven drivers ("Whirlpool Oven") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.30.4"
+DRIVER_VERSION = "2026.12.30.5"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
 require("theory_updater")
 OVEN_C4Z = "whirlpool_oven.c4z"
+CONTROL_C4Z = "whirlpool_oven_control.c4z"
 
 local USER_AGENT = "okhttp/3.12.0"
 local BASE_URL = { US = "https://api.whrcloud.com", EU = "https://prod-api.whrcloud.eu" }
@@ -868,11 +869,13 @@ end
 ---------------------------------------------------------------------------
 function OvenDriverIds()
   local ids = {}
-  local ok, devs = pcall(C4.GetDevicesByC4iName, C4, OVEN_C4Z)
-  if ok and type(devs) == "table" then
-    for k in pairs(devs) do
-      local id = tonumber(k)
-      if id then ids[#ids + 1] = id end
+  for _, file in ipairs({ OVEN_C4Z, CONTROL_C4Z }) do
+    local ok, devs = pcall(C4.GetDevicesByC4iName, C4, file)
+    if ok and type(devs) == "table" then
+      for k in pairs(devs) do
+        local id = tonumber(k)
+        if id then ids[#ids + 1] = id end
+      end
     end
   end
   return ids

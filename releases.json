@@ -2,6 +2,31 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.30.5",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "New Whirlpool Oven Control driver: one full-screen page for both ovens of a range, with tile status icons. Choose it or the thermostat driver, not both. Whirlpool Oven is the thermostat only again, and the oven light in both drivers is an optional relay connection for a relay-controlled light driver. Updating Whirlpool Oven over an earlier version: an existing built-in Oven Light keeps working for now but is no longer supported; bind a relay light and move its programming.",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2026.12.30.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.5/whirlpool_cloud_agent.c4z",
+          "sha256": "8edd82b857118a6b7839044ad829483c995bca339cbf87c3595cf521adee1b8e"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2026.12.30.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.5/whirlpool_oven.c4z",
+          "sha256": "ae883547c678593bdf97f21da03036bc9cc5a5f0591fa6457ded1843c4dc276e"
+        },
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.30.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.5/whirlpool_oven_control.c4z",
+          "sha256": "0d3e14cad5b246e65f0518b0e8f4ac80d12c0a85d21628496fcd22d89632f900"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.4",
       "status": "beta",
       "critical": false,

@@ -2,7 +2,8 @@
 
 Unofficial Control4 drivers for Wi-Fi wall ovens and ranges from the Whirlpool family of brands
 (KitchenAid, Whirlpool, Maytag). An agent signs in to the brand's app account and talks to
-Whirlpool's cloud; each oven cavity then appears in Control4 as a thermostat, with its own oven light.
+Whirlpool's cloud. Each oven then appears in Control4 in one of two ways, your choice: as a thermostat
+per oven cavity, or as one full-screen Oven Control page for the whole range.
 
 > These drivers are unofficial. They are not made, endorsed or supported by Whirlpool Corporation
 > or by Snap One / Control4. Whirlpool, KitchenAid, Maytag, Consul and product names are trademarks
@@ -12,8 +13,13 @@ Whirlpool's cloud; each oven cavity then appears in Control4 as a thermostat, wi
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.4 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
-| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + uibutton (web page) + light_v2 | 2026.12.30.4 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, an Oven Control page tile and an Oven Light |
+| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.5 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them. Always needed |
+| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 | 2026.12.30.5 | **Option A.** One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint |
+| Whirlpool Oven Control | `whirlpool_oven_control.c4z` | uibutton (web page) | 2026.12.30.5 | **Option B.** One per range or wall oven: a full-screen Oven Control page with both ovens of a double oven |
+
+**Choose one per oven: Whirlpool Oven or Whirlpool Oven Control, not both.** Both have the same cook
+modes, Mode Yes/No and When Done settings, events, variables, programming commands, keypad light
+buttons and an optional relay connection for the oven light.
 
 Versions are dates: YYYY.MM.DD.N, where N counts builds made that day. Version 2026.12.30.1 is the
 first release under the Whirlpool name. Earlier versions (1.x) were called KitchenAid Cloud Agent and
@@ -21,19 +27,22 @@ KitchenAid Oven. The file names changed, so it is added as a new driver rather t
 
 ## Features
 
-- Cook modes as thermostat modes: Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake,
+- Cook modes: Bake, Convect Bake, Convect Roast, Convect Pastry, Probe Bake,
   Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.
   A Yes/No property per mode hides the modes a cavity doesn't have.
 - Setpoint range follows the selected mode (for example Broil 450&ndash;550&nbsp;&deg;F, Proof fixed at 100&nbsp;&deg;F).
-- **Oven Control** tile: a full-screen oven page next to the thermostat tile: Remote Start status, a range
-  drawing, the cavity's own modes and temperature ranges, cook time, probe target (Probe modes), When cycle
-  complete and the light. On a double oven it switches between the two ovens.
-  Shows under Comfort once when the driver is added; nothing to connect.
+- **Whirlpool Oven** (thermostat): cook modes as thermostat modes, cook time through Hold, probe target on the
+  Extras page.
+- **Whirlpool Oven Control** (page): Remote Start status, a range drawing (tap an oven to switch), each oven's
+  own modes and temperature ranges, cook time, probe target (Probe modes), When cycle complete and the light.
+  Its tile shows the oven's status (off, preheating, cooking, cook time done, door open, needs attention,
+  offline; the busier oven on a double oven) and appears under Comfort once when the driver is added.
 - Oven temperature, preheat / cooking state, door, oven light and Sabbath mode status.
-- Oven light as a Control4 light (on/off) and from keypad buttons (toggle, on, off with LED feedback).
-- Meat probe: target on the thermostat's Extras page, probe temperature, plugged in / removed / target reached events.
-- Cook time through the thermostat's Hold modes, and a "When Done" choice per mode
-  (Hold Temperature, Keep Warm, Turn Off).
+- Oven light: optional relay connection for a relay-controlled light driver (so the light shows in the
+  lighting interface), and keypad buttons (toggle, on, off with LED feedback). Both follow changes made at
+  the oven, in the app or in Control4.
+- Meat probe: target, probe temperature, plugged in / removed / target reached events.
+- Cook time and a "When Done" choice per mode (Hold Temperature, Keep Warm, Turn Off).
 - Sabbath mode status; while it is on only Sabbath Bake is offered. Switching it from Control4 is
   optional (Sabbath Control property).
 - Events and variables for programming.
@@ -80,8 +89,8 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 | Whirlpool, Maytag and Consul brands, and the Europe region | Untested | See Supported brands above. |
 | Other oven models | Untested | Ovens are found by their cloud data model. A mode this driver doesn't know shows as "unrecognised cook mode" in the oven's Status. |
 | Starting Convect Pastry, Probe, Proof, Rapid Proof and Sabbath Bake from Control4 | Untested | Codes come from the tested oven's own reports. |
-| Oven Control page tile | Untested on hardware | New in 2026.12.30.3. |
-| Oven light proxy and keypad buttons | Untested on hardware | |
+| Whirlpool Oven Control driver (page, tile status icons) | Untested on hardware | New in 2026.12.30.5. |
+| Oven light relay connection and keypad buttons | Untested on hardware | |
 | Cook time (Hold) and When Done from Control4 | Untested | The oven takes the cook time with the start command, so a change restarts the cook with the same mode and temperature. |
 | Turning Sabbath mode on/off from Control4 | Untested | Off by default (Sabbath Control = Status Only). |
 
@@ -107,17 +116,32 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 1. Download the `.c4z` files from the `c4z/` folder (newest version folder).
 2. In Composer Pro, add the agent first: Agents > Add > Whirlpool Cloud Agent.
 3. Set Brand, Cloud Region, Email and Password in the agent's Properties, then run the Sign In action.
-4. Add one Whirlpool Oven driver per oven cavity to the room and pick the cavity in its Oven property.
-5. Set the Mode Yes/No properties for the modes that cavity has, then refresh Navigators.
-6. Optional: bind keypad buttons to the Oven Light button connections.
-7. Optional: rename the Oven Control tile in Composer (for example "Upper Oven").
+4. Add the oven driver you chose:
+   - **Whirlpool Oven**: one per oven cavity; pick the cavity in its Oven property.
+   - **Whirlpool Oven Control**: one per range or wall oven; pick the oven in its Oven property, name the
+     ovens (Upper/Lower Oven Name) and set Lower Oven Side to match the range.
+5. Set the Mode Yes/No properties for the modes each oven has, then refresh Navigators.
+6. Optional, oven light in the lighting interface: add a relay-controlled light driver to the room (one
+   that drives a light from a relay connection), then in Connections bind its relay to the oven driver's
+   **Oven Light (relay)** connection (Whirlpool Oven Control has one per oven). Close = on, open = off.
+7. Optional: bind keypad buttons to the Oven Light button connections.
 
-Upgrading an oven driver from before 2026.12.30.3: the updater installs it, but Control4 only creates the
-Oven Control tile when a driver is added, so delete the oven driver and add it again to get the tile.
+### Upgrading from 2026.12.30.4 or earlier
+
+- **Whirlpool Oven updates in place** (same file), but it no longer has its own Oven Light device or the
+  Oven Control page.
+  - Control4 does not remove devices on an update. An existing Oven Light keeps working for now, but it is
+    no longer supported and may stop working in a later version. Bind a relay light to **Oven Light
+    (relay)**, move lighting scenes and programming that used the old Oven Light to it, then remove the
+    old one. A newly added Whirlpool Oven has no Oven Light device.
+  - An Oven Control tile added with 2026.12.30.3 or .4 no longer opens. Hide it in Composer, or delete
+    and re-add the oven driver.
+- For the page, add **Whirlpool Oven Control** (new file, added as a new driver) and remove the Whirlpool
+  Oven drivers for that oven, or keep them hidden if programming still uses them.
 
 ## Updates
 
-Both drivers check this repo's `releases.json` shortly after start and every 6 hours.
+All three drivers check this repo's `releases.json` shortly after start and every 6 hours.
 
 - **Current Version / Server Version**: installed version and newest stable version.
 - **Available Versions** + **Install Selected Version**: install any newer version, including betas.
@@ -136,8 +160,9 @@ The code is split so new models can be added without touching the rest:
 
 - **Agent** (`src/agent/driver.lua`): sign-in, oven discovery (`OVEN_MODELS` data model list), cloud
   REST and live-update protocol, and passing attributes to the oven drivers.
-- **Oven driver** (`src/oven/driver.lua`): maps the oven's attributes to the thermostat and light proxies.
-- **Mode table**: `MODES` at the top of `src/oven/driver.lua` &mdash; name, mode code, setpoint range and
+- **Oven driver** (`src/oven/driver.lua`): maps one cavity's attributes to the thermostat proxy.
+- **Oven Control driver** (`src/panel/driver.lua`, page in `src/panel/www/index.html`): both cavities on one page.
+- **Mode table**: `MODES` at the top of `src/oven/driver.lua` and `src/panel/driver.lua` (keep them the same) &mdash; name, mode code, setpoint range and
   extra settings per mode (`food`, `easy`, `proof`, `probe`), with an `upper` override where the upper
   cavity uses different codes.
 
@@ -163,12 +188,13 @@ A `.c4z` file is a zip of the driver folder:
 ```
 cd src/agent && zip -r ../../whirlpool_cloud_agent.c4z driver.xml driver.lua hub_reporter.lua theory_updater.lua www
 cd src/oven  && zip -r ../../whirlpool_oven.c4z driver.xml driver.lua hub_reporter.lua theory_updater.lua www
+cd src/panel && zip -r ../../whirlpool_oven_control.c4z driver.xml driver.lua hub_reporter.lua theory_updater.lua www
 ```
 
 Simulated tests (Lua 5.1 with lua-cjson), from `src/`:
 
 ```
-lua5.1 test_harness.lua agent oven
+lua5.1 test_harness.lua agent oven panel
 ```
 
 ## Licence
