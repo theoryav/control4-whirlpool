@@ -699,8 +699,18 @@ do
   check(body().OvenUpperCavity_DisplaySetLightOn == "1" and page().light == true, "page Light with on=True (string) turns the light on")
   pan.ExecuteCommand("PANEL", { action = "LIGHT", on = "False", target = "U" }); advance(300)
   check(body().OvenUpperCavity_DisplaySetLightOn == "0" and page().light == false, "page Light with on=False (string) turns it off")
+  -- the cloud refuses the light: the page shows the real state again with a short error
+  local saved2 = cloudHttp
+  cloudHttp = function(m, u, b, h) if u:find("command") then return 400, '{"error":"remote disabled"}' end return saved2(m, u, b, h) end
+  pan.ExecuteCommand("PANEL", { action = "LIGHT", on = "True", target = "L" }); advance(300)
+  check(page().others[1].light == true, "light shows on at once after the press")
+  advance(11000)
+  check(page().others[1].light == false and pan.Properties["Last Error"]:find("did not respond", 1, true) ~= nil, "unconfirmed light goes dark again with an error")
+  cloudHttp = saved2
+  advance(1500)
+  local wasOn = pan._vars.LOWER_LIGHT_ON == "1"
   pan.ReceivedFromProxy(310, "DO_PUSH", {}); advance(300)
-  check(body().OvenLowerCavity_DisplaySetLightOn == "0", "lower keypad toggle")
+  check(body().OvenLowerCavity_DisplaySetLightOn == (wasOn and "0" or "1"), "lower keypad toggle")
 
   -- programming commands name the oven
   pan.ExecuteCommand("Start Cook", { Oven = "Right Oven", ["Cook Mode"] = "Bake", ["Temperature F"] = "400", ["Cook Time Minutes"] = "20" }); advance(300)
@@ -720,8 +730,8 @@ do
   -- the thermostat driver still works next to it, and both get status
   check(oven._vars.LIGHT_ON ~= nil, "thermostat driver still linked")
   pan.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
-  check(pan.Properties["Current Version"] == "2026.12.31.3", "Oven Control shows Current Version")
-  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.3", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
+  check(pan.Properties["Current Version"] == "2026.12.31.4", "Oven Control shows Current Version")
+  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.4", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
 end
 
 print("agent Update Status: " .. tostring(agent.Properties["Update Status"]) .. " / Server " .. tostring(agent.Properties["Server Version"]))

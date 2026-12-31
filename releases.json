@@ -2,6 +2,21 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.4",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Whirlpool Oven Control only: fixes the page's Light button (from 2026.12.31.3), and the oven light now shows in the drawing as a lamp glow from the corner of that oven's window, at once on a press; if the oven doesn't confirm within 10 seconds it goes dark again with a short error. Updater install, no re-add.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.4/whirlpool_oven_control.c4z",
+          "sha256": "dd3cf217f29f703a16bacdaee11eec25da4e44f802b0598d744134a06513081f"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.3",
       "status": "beta",
       "critical": false,

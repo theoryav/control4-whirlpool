@@ -113,6 +113,7 @@
       <defs>
         <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset="1" stop-color="#c6cad0"/></linearGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#121417"/></linearGradient>
+        <radialGradient id="lampLight" cx="0.06" cy="0.08" r="1.05"><stop offset="0" stop-color="#fff6dd" stop-opacity=".95"/><stop offset=".18" stop-color="#ffe9b8" stop-opacity=".6"/><stop offset=".55" stop-color="#ffdf9e" stop-opacity=".16"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
         <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
       </defs>
       <!-- cooktop -->
@@ -138,7 +139,7 @@
         <rect x="34" y="84" width="92" height="7" rx="3.5" fill="#d9dce0" stroke="#8d939b"/>
         <rect x="38" y="102" width="84" height="86" rx="4" fill="url(#glass)"/>
         <ellipse id="glowL" cx="80" cy="150" rx="46" ry="40" fill="url(#glow)" opacity="0"/>
-        <rect id="lampL" x="38" y="102" width="84" height="86" rx="4" fill="#ffe7a6" opacity="0"/>
+        <g id="lampL" opacity="0"><rect x="38" y="102" width="84" height="86" rx="4" fill="url(#lampLight)"/><circle cx="44" cy="108" r="3" fill="#fffaf0" opacity=".9"/></g>
         <rect id="selL" x="21" y="77" width="118" height="146" rx="5" fill="none" stroke="#c9a24a" stroke-width="3" opacity="0"/>
       </g>
       <g id="doorR">
@@ -146,7 +147,7 @@
         <rect x="156" y="84" width="166" height="7" rx="3.5" fill="#d9dce0" stroke="#8d939b"/>
         <rect x="160" y="102" width="158" height="86" rx="4" fill="url(#glass)"/>
         <ellipse id="glowR" cx="239" cy="150" rx="80" ry="40" fill="url(#glow)" opacity="0"/>
-        <rect id="lampR" x="160" y="102" width="158" height="86" rx="4" fill="#ffe7a6" opacity="0"/>
+        <g id="lampR" opacity="0"><rect x="160" y="102" width="158" height="86" rx="4" fill="url(#lampLight)"/><circle cx="166" cy="108" r="3" fill="#fffaf0" opacity=".9"/></g>
         <rect id="selR" x="139" y="77" width="200" height="146" rx="5" fill="none" stroke="#c9a24a" stroke-width="3" opacity="0"/>
       </g>
       <rect x="18" y="224" width="324" height="14" rx="2" fill="#b9bec5"/>
@@ -324,7 +325,7 @@
     list.forEach(function (o) {
       var x = sideOf(o);
       $("glow" + x).setAttribute("opacity", o.cooking ? (o.preheating ? 0.55 : 0.9) : 0);
-      $("lamp" + x).setAttribute("opacity", o.light ? 0.45 : 0);
+      $("lamp" + x).setAttribute("opacity", lightOf(o) ? 1 : 0);
       if (list.length > 1) $("door" + x).setAttribute("class", "tap");
     });
     var side = sideOf(S);
@@ -340,8 +341,8 @@
     $("tabs").innerHTML = tabs;
     $("tabs").className = "seg" + (list.length > 1 ? "" : " hidden");
     $("panelText").textContent = S.cooking && typeof S.temp === "number" ? S.temp + "\u00b0" : (S.connected ? "OFF" : "--");
-    $("light").className = "lightBtn" + (S.light ? " on" : "");
-    $("lightText").textContent = S.light ? "Light On" : "Light Off";
+    $("light").className = "lightBtn" + (lightOf(S) ? " on" : "");
+    $("lightText").textContent = lightOf(S) ? "Light On" : "Light Off";
     $("light").disabled = !S.connected;
 
     // status
@@ -387,6 +388,14 @@
       (S.cooking && d.any ? "Update restarts the cook with the new settings." : "");
     if (S.error && S.error !== lastErr) { lastErr = S.error; toast(S.error); }
     if (!S.error) lastErr = "";
+  }
+  // the light shows in the drawing at once on a press, then follows what the oven reports
+  var lampWant = {};
+  function lightOf(o) {
+    var w = lampWant[o.id];
+    if (w && Date.now() < w.until && !!o.light !== w.on) return w.on;
+    delete lampWant[o.id];
+    return !!o.light;
   }
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.className = "toast show"; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast"; }, 4500); }
   function busy() { busyUntil = Date.now() + 2500; render(); setTimeout(render, 2600); }
@@ -462,7 +471,7 @@
     if ($("fCook").contains(t)) { openSheet("cook"); return; }
     if ($("fProbe").contains(t)) { openSheet("probe"); return; }
     if ($("fDone").contains(t)) { openSheet("done"); return; }
-    if ($("light").contains(t)) { if (!$("light").disabled) { send({ action: "LIGHT", on: !S.light }); busy(); } return; }
+    if ($("light").contains(t)) { if (!$("light").disabled) { var on = !lightOf(S); lampWant[S.id] = { on: on, until: Date.now() + 12000 }; setTimeout(render, 12100); send({ action: "LIGHT", on: on }); busy(); } return; }
     if ($("go").contains(t)) {
       if ($("go").disabled) return;
       var cmd = { action: "START", mode: sel.mode, temp: sel.temp, cookTime: sel.cook, whenDone: sel.done };

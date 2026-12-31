@@ -15,7 +15,7 @@ per oven cavity, or as one full-screen Oven Control page for the whole range.
 |---|---|---|---|---|
 | Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.31.1 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them. Always needed |
 | Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 | 2026.12.31.1 | **Option A.** One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint |
-| Whirlpool Oven Control | `whirlpool_oven_control.c4z` | uibutton (web page) | 2026.12.31.3 | **Option B.** One per range or wall oven: a full-screen Oven Control page with both ovens of a double oven |
+| Whirlpool Oven Control | `whirlpool_oven_control.c4z` | uibutton (web page) | 2026.12.31.4 | **Option B.** One per range or wall oven: a full-screen Oven Control page with both ovens of a double oven |
 
 **Choose one per oven: Whirlpool Oven or Whirlpool Oven Control, not both.** Both have the same cook
 modes, Mode Yes/No and When Done settings, events, variables, programming commands, keypad light

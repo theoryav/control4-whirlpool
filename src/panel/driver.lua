@@ -9,7 +9,7 @@
   the Whirlpool Cloud Agent, which this driver finds automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.31.3"
+DRIVER_VERSION = "2026.12.31.4"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
@@ -249,6 +249,12 @@ function ApplyStatus(p)
       probeIn = f("PROBE_IN"), probeTarget = f("PROBE_TARGET"), probeTemp = f("PROBE_TEMP"), probeDisplay = f("PROBE_DISPLAY"),
       cookSet = f("COOKTIME_SET"), cookLeft = f("COOKTIME_LEFT"), cookState = f("COOKTIME_STATE"),
     }
+    -- a light just switched from here: keep showing the asked-for state until the oven confirms (or the wait ends)
+    local lw = o.lightWant
+    if lw then
+      if st.light == lw.value then o.lightWant = nil
+      elseif os.time() < lw.untilT then st.light = lw.value end
+    end
     o.st = st
     o.present = st.state ~= "" and st.state ~= "4"
     local connected = S.online and o.present
@@ -441,6 +447,21 @@ function Light(c, on)
   local o = C[c]
   if on == nil then on = o.st.light ~= "1" end
   o.st.light = on and "1" or "0"
+  local want = { value = o.st.light, untilT = os.time() + 10 }
+  o.lightWant = want
+  C4:SetTimer(10500, function()
+    if o.lightWant ~= want then return end
+    o.lightWant = nil
+    local reported = S.lastStatus and S.lastStatus[c .. "_LIGHT"] or ""
+    if reported ~= want.value then
+      -- the oven never confirmed: show its real state again
+      o.st.light = reported
+      SetVar(VarName(c, "LIGHT_ON"), reported == "1" and "1" or "0")
+      UpdateLeds(c); ReportLight(c)
+      SetError(OvenName(c) .. " light did not respond", c)
+      PublishPage()
+    end
+  end)
   SetVar(VarName(c, "LIGHT_ON"), on and "1" or "0")
   UpdateLeds(c)
   Send(c, "LIGHT", { VALUE = on and "1" or "0" })
