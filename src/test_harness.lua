@@ -601,7 +601,7 @@ do
   local function result(action)
     for i = #got, 1, -1 do if got[i].cmd == "HUB_ACTION_RESULT" and got[i].p.ACTION == action then return got[i].p end end
   end
-  check(agent.Properties["Current Version"] == "2026.12.30.5" and oven.Properties["Current Version"] == "2026.12.30.5", "updater shows Current Version 2026.12.30.5")
+  check(agent.Properties["Current Version"] == "2026.12.31.1" and oven.Properties["Current Version"] == "2026.12.31.1", "updater shows Current Version 2026.12.31.1")
   agent.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   local reg
   for _, g in ipairs(got) do if g.cmd == "HUB_REGISTER" then reg = g.p.DATA end end
@@ -617,7 +617,7 @@ do
   oven.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   oven.ExecuteCommand("HUB_RUN_ACTION", { HUB = "300", REQ = "3", ACTION = "oven_report", ARGS = "{}" }); advance(500)
   r = result("oven_report")
-  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.5", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
+  check(r and r.DATA:find("Whirlpool Oven 2026.12.31.1", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
   oven.ExecuteCommand("WH_OVEN_LIST", { ITEMS = "", SIGNED_IN = "1" })
   check(true, "driver messages still reach the driver with the add-ons installed")
 end
@@ -715,8 +715,8 @@ do
   -- the thermostat driver still works next to it, and both get status
   check(oven._vars.LIGHT_ON ~= nil, "thermostat driver still linked")
   pan.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
-  check(pan.Properties["Current Version"] == "2026.12.30.5", "Oven Control shows Current Version")
-  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.30.5", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
+  check(pan.Properties["Current Version"] == "2026.12.31.1", "Oven Control shows Current Version")
+  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.1", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
 end
 
 print("agent Update Status: " .. tostring(agent.Properties["Update Status"]) .. " / Server " .. tostring(agent.Properties["Server Version"]))

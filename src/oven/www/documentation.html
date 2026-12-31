@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Oven</title>
 <style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
 <h1>Whirlpool Oven</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.5</p>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.1</p>
 <p><b>Choose one per oven:</b> this driver (one per cavity, as a thermostat), or the page-based <b>Whirlpool Oven Control</b> driver. Don't add both for the same oven.</p>
 <p>Shows one Whirlpool-family (KitchenAid, Whirlpool, Maytag) oven cavity as a thermostat. The cook modes are the thermostat's modes, the setpoint is the oven temperature and the current temperature is the oven's own reading. The oven light can be put in the lighting interface by binding a relay-controlled light driver to it, and can be run from a keypad or switch button. Needs the <b>Whirlpool Cloud Agent</b>.</p>
 
@@ -87,6 +87,7 @@
 <p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
 
 <h2>Version history</h2>
+<p>2026.12.31.1: New Composer icons, drawn for their real size.</p>
 <p>2026.12.30.5: Back to the thermostat only. The Oven Control page moved to its own driver, <b>Whirlpool Oven Control</b> (one per range); choose one of the two. The built-in Oven Light device is replaced by an <b>Oven Light (relay)</b> connection for a relay-controlled light driver, so the light in the lighting interface is optional. <b>Updating a copy added before this version:</b> Control4 does not remove devices on update. If the old Oven Light still shows, its commands keep working for now, but it is no longer supported: bind a relay light to Oven Light (relay), move lighting programming and scenes to it, then remove the old Oven Light. A copy added with 2026.12.30.3 or .4 keeps an Oven Control tile that no longer opens; hide it, or delete and re-add the driver.</p>
 <p>2026.12.30.4: Oven Control page restyled (now in Whirlpool Oven Control).</p>
 <p>2026.12.30.3: Oven Control page tile added (now in Whirlpool Oven Control).</p>

@@ -12,7 +12,7 @@
   still answered while Control4 keeps that device.
 ]]
 
-DRIVER_VERSION = "2026.12.30.5"
+DRIVER_VERSION = "2026.12.31.1"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")

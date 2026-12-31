@@ -2,6 +2,31 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "New Composer icons for all three drivers, drawn for their real size (16 and 32 px). No other changes from 2026.12.30.5.",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.1/whirlpool_cloud_agent.c4z",
+          "sha256": "186d7b727bc45d3ecc16fc2c0c9f5870c7fe76626212608ddf23e7718b247180"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.1/whirlpool_oven.c4z",
+          "sha256": "768e4780c084fda6fbad27917bc4ef655999b68f643329a0b7939a98fd52f117"
+        },
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.1/whirlpool_oven_control.c4z",
+          "sha256": "8272eee4fc847fb4a95069f1b77242b543df3dc7ac95acb912c655db3bda3c8b"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.5",
       "status": "beta",
       "critical": false,
