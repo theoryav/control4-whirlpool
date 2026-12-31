@@ -65,7 +65,7 @@ Confirmed working on real hardware. Versions are the driver versions it was test
 |---|---|---|---|---|---|---|
 | KitchenAid | KFGC558JSS05 | 48" gas range, double oven (cloud data model `DDM_COOKING_U2_KADoubleGas_V2`) | Wi-Fi module 9.0.0 | Agent 1.0.x, oven 1.0.x &ndash; 1.1.x (KitchenAid-named builds) | Sign-in (KitchenAid app, North America), oven list, start and stop a cook, set temperature, current temperature, live updates | Cook mode, probe, cook time, "When done" and Sabbath codes were read from this oven while it was run from its own panel and app. The lower cavity has no Broil; the upper cavity's Broil is 450&ndash;550&nbsp;&deg;F and its Convect Bake / Convect Roast use different codes from the lower cavity's (handled per cavity). |
 
-Control4 controller tested: CORE 3 running OS 4.2.1
+Control4 controller tested: CORE 3 running OS 4.3.0
 
 **2026.12.30.3 has not been fully confirmed on hardware yet.** The Oven Control page is new and untested. Its cook control is the same code as the
 KitchenAid-named builds, renamed, with the updater and Driver Hub add-ons; 2026.12.30.1 installed and updated correctly. It is published as a beta.
@@ -97,7 +97,7 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 
 ## Requirements
 
-- Control4 OS 3.3.0 or later (tested on 4.2.1)
+- Control4 OS 3.3.0 or later (tested on 4.3.0)
 - A KitchenAid, Whirlpool, Maytag or Consul app account with the oven already set up and controllable from the app
 - Remote Enable turned on at the oven to start cooks from Control4
 
@@ -126,7 +126,7 @@ Both drivers check this repo's `releases.json` shortly after start and every 6 h
 
 Every download is checked against the sha256 in `releases.json`.
 
-Confirmed on a CORE 3 (OS 4.2.1): the agent and both oven drivers updated from 2.0.0 to 2026.12.30.1
+Confirmed on a CORE 3 (OS 4.3.0): the agent and both oven drivers updated from 2.0.0 to 2026.12.30.1
 with Install Selected Version, keeping the sign-in and oven choices.
 
 ## Adding a new device or model
