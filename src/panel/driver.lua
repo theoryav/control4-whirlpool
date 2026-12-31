@@ -9,7 +9,7 @@
   the Whirlpool Cloud Agent, which this driver finds automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.31.4"
+DRIVER_VERSION = "2026.12.31.5"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
@@ -585,7 +585,7 @@ function OvenJson(c)
     '"probeMin":' .. PROBE_MIN, '"probeMax":' .. PROBE_MAX, '"probeTarget":' .. JsonNum(o.probeTarget),
     '"probeIn":' .. JsonBool(st.probeIn == "1"), '"probeTemp":' .. JsonNum(o.probeF),
     '"cookSet":' .. ((cooking and set > 0) and set or 0), '"cookLeft":' .. ((cooking and left > 0) and left or 0),
-    '"cookRunning":' .. JsonBool(o.cookRunning), '"maxCook":' .. MAX_COOK_TIME,
+    '"cookRunning":' .. JsonBool(o.cookRunning), '"finished":' .. JsonBool(o.done ~= nil), '"maxCook":' .. MAX_COOK_TIME,
     '"light":' .. (st.light == "1" and "true" or (st.light == "0" and "false" or "null")),
     '"door":' .. (st.door == "1" and "true" or (st.door == "0" and "false" or "null")),
     '"sabbath":' .. JsonBool(S.sabbath == "1"), '"sabbathControl":' .. JsonBool(SabbathControl()),

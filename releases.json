@@ -2,6 +2,21 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.5",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Whirlpool Oven Control only: the range drawing shows what each oven is doing (preheat building with temperature, Bake from below, Broil from above, convect fan, soft Keep Warm/Proof, door open, cook time done, error, offline). Updater install, no re-add.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.5",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.5/whirlpool_oven_control.c4z",
+          "sha256": "9460343d52bcdf5141a876b5875c688c6a6e75e8f35dc6152c9d8d6939383065"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.4",
       "status": "beta",
       "critical": false,

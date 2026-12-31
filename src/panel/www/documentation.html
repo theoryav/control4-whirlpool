@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Oven Control</title>
 <style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
 <h1>Whirlpool Oven Control</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.4</p>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.31.5</p>
 <p>A full-screen oven page for one Whirlpool-family (KitchenAid, Whirlpool, Maytag) range or wall oven. On a double oven, both ovens are on the same page. Needs the <b>Whirlpool Cloud Agent</b>.</p>
 <p><b>Choose one per oven:</b> this driver, or the thermostat-based <b>Whirlpool Oven</b> driver (one per cavity). Don't add both for the same oven.</p>
 
@@ -72,6 +72,7 @@
 <p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
 
 <h2>Version history</h2>
+<p>2026.12.31.5: The range drawing shows what each oven is doing: preheating builds with the temperature, heat from below (Bake) or above (Broil), a turning fan for convect modes and Air Fry, a soft glow for Keep Warm and Proof, the door drawn open, a check when the cook time is done, a red tint for an error, grey when offline. Animations stop under reduced motion.</p>
 <p>2026.12.31.4: The oven light shows in the drawing as a lamp glow from the upper corner of that oven's window, at once on a press. If the oven doesn't confirm within 10 seconds the window goes dark again and Last Error says so.</p>
 <p>2026.12.31.3: Fixes the page's Light button (and Sabbath switch) doing nothing on Navigators that pass the page's on/off as text.</p>
 <p>2026.12.31.2: New tile icons: a shaded stainless range for each state (off, preheating, cooking, cook time done, door open, needs attention, offline).</p>

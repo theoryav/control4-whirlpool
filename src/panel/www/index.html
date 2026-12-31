@@ -48,6 +48,12 @@
   .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--heat), var(--hot)); transition: width .6s; }
   .preheat .bar i { animation: breathe 1.6s ease-in-out infinite; }
   @keyframes breathe { 50% { opacity: .45; } }
+  @keyframes spinFan { to { transform: rotate(360deg); } }
+  @keyframes simmer { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+  .fanBlades { transform-box: fill-box; transform-origin: center; animation: spinFan 1.6s linear infinite; }
+  .simmer { animation: simmer 2.4s ease-in-out infinite; }
+  svg.offline { filter: grayscale(1) brightness(.75); }
+  @media (prefers-reduced-motion: reduce) { .fanBlades, .simmer { animation: none; } }
 
   .form { margin-top: 14px; display: grid; gap: 12px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -109,11 +115,19 @@
 
   <div class="seg hidden" id="tabs"></div>
   <section class="hero" id="hero">
-    <div class="pic"><svg viewBox="0 0 360 250" aria-hidden="true">
+    <div class="pic"><svg id="range" viewBox="0 0 360 250" aria-hidden="true">
       <defs>
         <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset="1" stop-color="#c6cad0"/></linearGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#121417"/></linearGradient>
         <radialGradient id="lampLight" cx="0.06" cy="0.08" r="1.05"><stop offset="0" stop-color="#fff6dd" stop-opacity=".95"/><stop offset=".18" stop-color="#ffe9b8" stop-opacity=".6"/><stop offset=".55" stop-color="#ffdf9e" stop-opacity=".16"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="heatBottom" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff6a1a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9a3c" stop-opacity=".35"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>
+        <linearGradient id="heatTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d1a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a3c" stop-opacity=".3"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>
+        <radialGradient id="warmSoft" cx=".5" cy=".6" r=".75"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a3c" stop-opacity=".12"/></radialGradient>
+        <radialGradient id="ringHeat" cx=".5" cy=".5" r=".6"><stop offset=".55" stop-color="#ff7a2a" stop-opacity="0"/><stop offset=".8" stop-color="#ff7a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="cavity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#1a1c20"/></linearGradient>
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".35" stop-color="#fff" stop-opacity=".03"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <clipPath id="clipL"><rect x="38" y="102" width="84" height="86" rx="4"/></clipPath>
+        <clipPath id="clipR"><rect x="160" y="102" width="158" height="86" rx="4"/></clipPath>
         <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
       </defs>
       <!-- cooktop -->
@@ -138,16 +152,18 @@
         <rect x="24" y="80" width="112" height="140" rx="3" fill="url(#steel)" stroke="#9fa5ad" stroke-width="2"/>
         <rect x="34" y="84" width="92" height="7" rx="3.5" fill="#d9dce0" stroke="#8d939b"/>
         <rect x="38" y="102" width="84" height="86" rx="4" fill="url(#glass)"/>
-        <ellipse id="glowL" cx="80" cy="150" rx="46" ry="40" fill="url(#glow)" opacity="0"/>
+        <g id="layL" clip-path="url(#clipL)"></g>
         <g id="lampL" opacity="0"><rect x="38" y="102" width="84" height="86" rx="4" fill="url(#lampLight)"/><circle cx="44" cy="108" r="3" fill="#fffaf0" opacity=".9"/></g>
+        <g id="openL" display="none"></g>
         <rect id="selL" x="21" y="77" width="118" height="146" rx="5" fill="none" stroke="#c9a24a" stroke-width="3" opacity="0"/>
       </g>
       <g id="doorR">
         <rect x="142" y="80" width="194" height="140" rx="3" fill="url(#steel)" stroke="#9fa5ad" stroke-width="2"/>
         <rect x="156" y="84" width="166" height="7" rx="3.5" fill="#d9dce0" stroke="#8d939b"/>
         <rect x="160" y="102" width="158" height="86" rx="4" fill="url(#glass)"/>
-        <ellipse id="glowR" cx="239" cy="150" rx="80" ry="40" fill="url(#glow)" opacity="0"/>
+        <g id="layR" clip-path="url(#clipR)"></g>
         <g id="lampR" opacity="0"><rect x="160" y="102" width="158" height="86" rx="4" fill="url(#lampLight)"/><circle cx="166" cy="108" r="3" fill="#fffaf0" opacity=".9"/></g>
+        <g id="openR" display="none"></g>
         <rect id="selR" x="139" y="77" width="200" height="146" rx="5" fill="none" stroke="#c9a24a" stroke-width="3" opacity="0"/>
       </g>
       <rect x="18" y="224" width="324" height="14" rx="2" fill="#b9bec5"/>
@@ -257,6 +273,79 @@
     return list;
   }
   function sideOf(o) { return o.side || "R"; }
+
+  // ---- the drawing: what each oven is doing, from what the oven reports --------------
+  var WIN = { L: { x: 38, y: 102, w: 84, h: 86, door: [24, 80, 112, 140] }, R: { x: 160, y: 102, w: 158, h: 86, door: [142, 80, 194, 140] } };
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function zigzag(x, y, w, n, a) { var d = "M" + x + " " + y; for (var i = 1; i <= n; i++) d += " L" + (x + w * i / n) + " " + (y + (i % 2 ? -a : a)); return d; }
+  function buildDrawing() {
+    ["L", "R"].forEach(function (k) {
+      var w = WIN[k], g = $("lay" + k), cx = w.x + w.w / 2, cy = w.y + w.h / 2, fr = k === "L" ? 11 : 13;
+      el("rect", { id: "soft" + k, x: w.x, y: w.y, width: w.w, height: w.h, fill: "url(#warmSoft)", opacity: 0 }, g);
+      el("rect", { id: "hb" + k, x: w.x, y: w.y, width: w.w, height: w.h, fill: "url(#heatBottom)", opacity: 0 }, g);
+      el("rect", { id: "ht" + k, x: w.x, y: w.y, width: w.w, height: w.h, fill: "url(#heatTop)", opacity: 0 }, g);
+      el("ellipse", { id: "ring" + k, cx: cx, cy: cy - 4, rx: fr * 2.1, ry: fr * 2.1, fill: "url(#ringHeat)", opacity: 0 }, g);
+      var fan = el("g", { id: "fan" + k, opacity: 0 }, g);
+      el("circle", { cx: cx, cy: cy - 4, r: fr + 3, fill: "none", stroke: "#8a9099", "stroke-width": 1.2, "stroke-dasharray": "2 2" }, fan);
+      var bl = el("g", { "class": "fanBlades" }, fan);
+      for (var i = 0; i < 4; i++) el("path", { d: "M" + cx + " " + (cy - 4) + " q" + (fr * .55) + " " + (-fr * .25) + " " + (fr * .2) + " " + (-fr) + " q" + (-fr * .45) + " " + (fr * .25) + " " + (-fr * .2) + " " + fr + "z",
+        fill: "#9aa0a8", transform: "rotate(" + (i * 90) + " " + cx + " " + (cy - 4) + ")" }, bl);
+      el("circle", { cx: cx, cy: cy - 4, r: 2.2, fill: "#c3c8cf" }, fan);
+      el("path", { id: "eb" + k, d: zigzag(w.x + 8, w.y + w.h - 8, w.w - 16, k === "L" ? 8 : 14, 2.2), fill: "none", stroke: "#ff5a1f", "stroke-width": 2.2, "stroke-linejoin": "round", opacity: 0 }, g);
+      el("path", { id: "et" + k, d: zigzag(w.x + 8, w.y + 8, w.w - 16, k === "L" ? 8 : 14, 2.2), fill: "none", stroke: "#ff5a1f", "stroke-width": 2.2, "stroke-linejoin": "round", opacity: 0 }, g);
+      el("line", { x1: w.x, y1: w.y + w.h * .62, x2: w.x + w.w, y2: w.y + w.h * .62, stroke: "#000", "stroke-opacity": .35, "stroke-width": 1.5 }, g);
+      el("rect", { id: "err" + k, x: w.x, y: w.y, width: w.w, height: w.h, fill: "#ff3b30", opacity: 0 }, g);
+      var dn = el("g", { id: "fin" + k, opacity: 0 }, g);
+      el("circle", { cx: cx, cy: cy, r: 13, fill: "#2fa36b" }, dn);
+      el("path", { d: "M" + (cx - 6) + " " + cy + " l4 4.5 l8 -9", fill: "none", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, dn);
+      el("rect", { x: w.x, y: w.y, width: w.w, height: w.h, fill: "url(#shine)" }, g);
+      // the door drawn open: the cavity with its racks, the door dropped forward at the bottom
+      var o = $("open" + k), d = w.door;
+      el("rect", { x: d[0], y: d[1], width: d[2], height: d[3], rx: 3, fill: "#9aa0a8" }, o);
+      el("rect", { x: d[0] + 6, y: d[1] + 6, width: d[2] - 12, height: d[3] - 34, rx: 2, fill: "url(#cavity)" }, o);
+      el("path", { d: "M" + (d[0] + 6) + " " + (d[1] + 6) + " l12 10 v" + (d[3] - 56) + " l-12 12z", fill: "#4a4e56" }, o);
+      el("path", { d: "M" + (d[0] + d[2] - 6) + " " + (d[1] + 6) + " l-12 10 v" + (d[3] - 56) + " l12 12z", fill: "#4a4e56" }, o);
+      [0.42, 0.66].forEach(function (f) { el("line", { x1: d[0] + 12, y1: d[1] + d[3] * f, x2: d[0] + d[2] - 12, y2: d[1] + d[3] * f, stroke: "#8b8f97", "stroke-width": 1.5 }, o); });
+      el("rect", { id: "olamp" + k, x: d[0] + 6, y: d[1] + 6, width: d[2] - 12, height: d[3] - 34, fill: "url(#lampLight)", opacity: 0 }, o);
+      el("rect", { id: "oheat" + k, x: d[0] + 6, y: d[1] + 6, width: d[2] - 12, height: d[3] - 34, fill: "url(#warmSoft)", opacity: 0 }, o);
+      el("rect", { x: d[0] - 4, y: d[1] + d[3] - 26, width: d[2] + 8, height: 26, rx: 3, fill: "url(#steel)", stroke: "#8d939b", "stroke-width": 1.5 }, o);
+      el("rect", { x: d[0] + 10, y: d[1] + d[3] - 8, width: d[2] - 20, height: 5, rx: 2.5, fill: "#d9dce0", stroke: "#8d939b" }, o);
+    });
+  }
+  function heatPlan(o) {
+    // which heat sources a mode uses (as far as the mode name says)
+    var m = (o.mode || "").toLowerCase(), p = { bottom: 0, top: 0, fan: false, ring: false, soft: 0 };
+    if (!o.cooking) return p;
+    if (m.indexOf("keep warm") >= 0 || m.indexOf("proof") >= 0 || m.indexOf("warm") >= 0) { p.soft = m.indexOf("proof") >= 0 ? .55 : .75; return p; }
+    if (m.indexOf("broil") >= 0) { p.top = 1; p.fan = m.indexOf("convect") >= 0; return p; }
+    if (m.indexOf("air fry") >= 0) { p.top = .8; p.fan = true; p.ring = true; return p; }
+    if (m.indexOf("convect") >= 0) { p.bottom = .45; p.fan = true; p.ring = true; return p; }
+    p.bottom = 1; p.top = m.indexOf("bake") >= 0 ? .25 : 0;   // Bake, Probe Bake, Sabbath Bake
+    return p;
+  }
+  function drawOven(k, o) {
+    var p = heatPlan(o), on = function (id, v) { $(id + k).setAttribute("opacity", v); };
+    // while preheating the heat builds with the oven's own temperature
+    var f = 1;
+    if (o.preheating) f = typeof o.temp === "number" && o.setpoint ? clamp(o.temp / o.setpoint, 0.25, 0.95) : 0.4;
+    var open = o.door === true;
+    $("open" + k).setAttribute("display", open ? "inline" : "none");
+    $("olamp" + k).setAttribute("opacity", lightOf(o) ? 1 : 0);
+    $("oheat" + k).setAttribute("opacity", o.cooking ? .5 : 0);
+    on("soft", p.soft * f);
+    on("hb", p.bottom * (o.preheating ? .85 : .7) * f);
+    on("ht", p.top * (o.preheating ? .85 : .7) * f);
+    on("ring", p.ring ? .8 * f : 0);
+    on("eb", p.bottom ? Math.min(1, (o.preheating ? 1 : .55) * p.bottom * (f + .15)) : 0);
+    on("et", p.top ? Math.min(1, (o.preheating ? 1 : .55) * p.top * (f + .15)) : 0);
+    on("fan", p.fan ? .85 : 0);
+    $("eb" + k).setAttribute("class", o.preheating ? "simmer" : "");
+    $("et" + k).setAttribute("class", o.preheating ? "simmer" : "");
+    on("err", o.error ? .22 : 0);
+    on("fin", o.finished && !o.cooking ? 1 : (o.finished ? .9 : 0));
+    $("lamp" + k).setAttribute("opacity", lightOf(o) && !open ? 1 : 0);
+  }
   function pickView() {
     var list = ovens(), found = null;
     list.forEach(function (o) { if (o.id === viewId) found = o; });
@@ -318,16 +407,17 @@
 
     // drawing: each oven's door glows while it heats and lights with its light; the one on screen is marked
     ["L", "R"].forEach(function (x) {
-      ["glow", "lamp", "mark", "sel"].forEach(function (k) { $(k + x).setAttribute("opacity", 0); });
+      ["lamp", "mark", "sel"].forEach(function (k) { $(k + x).setAttribute("opacity", 0); });
+      drawOven(x, {});
       $("door" + x).setAttribute("class", "");
     });
     var list = ovens();
     list.forEach(function (o) {
       var x = sideOf(o);
-      $("glow" + x).setAttribute("opacity", o.cooking ? (o.preheating ? 0.55 : 0.9) : 0);
-      $("lamp" + x).setAttribute("opacity", lightOf(o) ? 1 : 0);
+      drawOven(x, o);
       if (list.length > 1) $("door" + x).setAttribute("class", "tap");
     });
+    $("range").setAttribute("class", list.some(function (o) { return o.connected; }) ? "" : "offline");
     var side = sideOf(S);
     if (list.length > 1) { $("mark" + side).setAttribute("opacity", 1); $("sel" + side).setAttribute("opacity", 1); }
     // oven tabs when both cavities are known
@@ -482,6 +572,7 @@
   });
 
   // ---- start-up -------------------------------------------------------------
+  buildDrawing();
   function hello() { send({ action: "GET_STATE" }); }
   if (HAS_C4) {
     send({ action: "LOG", text: "page loaded: " + navigator.userAgent.slice(0, 120) });
@@ -517,6 +608,21 @@
     if (q === "cooking" || q === "right") { r.cooking = true; r.mode = "Convect Roast"; r.setpoint = 400; r.temp = 398; r.cookSet = 5400; r.cookLeft = 3120; r.cookRunning = true; r.light = true; r.text = "Cooking"; }
     if (q === "preheat") { var l = demo.L; l.cooking = l.preheating = true; l.mode = "Bake"; l.setpoint = 375; l.temp = 240; l.text = "Preheating"; }
     if (q === "remoteoff") demo.U.remote = false;
+    // preview of the drawing: #st-<left>-<right>, e.g. #st-preheat-broil
+    if (q.indexOf("st-") === 0) {
+      var parts = q.split("-");
+      [["L", parts[1]], ["U", parts[2]]].forEach(function (pr) {
+        var o = demo[pr[0]], v = pr[1] || "off";
+        var cook = { bake: "Bake", broil: "Broil", convect: "Convect Bake", airfry: "Air Fry", warm: "Keep Warm", proof: "Proof", bakelight: "Bake" }[v];
+        if (cook) { o.cooking = true; o.mode = cook; o.setpoint = 375; o.temp = 375; o.text = "Cooking"; }
+        if (v === "preheat") { o.cooking = o.preheating = true; o.mode = "Bake"; o.setpoint = 375; o.temp = 210; o.text = "Preheating"; }
+        if (v === "light" || v === "bakelight") o.light = true;
+        if (v === "door") { o.door = true; o.light = true; }
+        if (v === "done") { o.finished = true; o.cooking = true; o.mode = "Bake"; o.setpoint = 375; o.temp = 375; o.text = "Cooking"; }
+        if (v === "error") o.error = "Oven reported an error";
+        if (v === "offline") { o.connected = false; o.text = "Oven offline"; }
+      });
+    }
     demoPush();
     if (q === "idle" || q === "preheat") switchTo("L");
     if (q === "sheet") openSheet("temp");
