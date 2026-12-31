@@ -67,6 +67,20 @@ agent's Brand property. Each brand app has its own sign-in, and all of them use 
 Other Whirlpool-owned brands are not supported. Only ovens are supported, not the other appliances on the account.
 If you get one of the untested brands working, please open an issue with the model number so it can be added below.
 
+## Graphics
+
+### Icons
+
+![Composer and Navigator icons used by these drivers](docs/icons.png)
+
+Built from the published `.c4z` files with `python3 tools/icon_sheet.py`. Run it again after changing any icon.
+
+### Page preview
+
+<img src="docs/page-preview.png" alt="Oven Control page while preheating" width="420">
+
+_Rendered with sample data._
+
 ## Tested equipment
 
 Confirmed working on real hardware. Versions are the driver versions it was tested with.
