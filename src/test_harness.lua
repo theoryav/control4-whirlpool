@@ -715,8 +715,8 @@ do
   -- the thermostat driver still works next to it, and both get status
   check(oven._vars.LIGHT_ON ~= nil, "thermostat driver still linked")
   pan.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
-  check(pan.Properties["Current Version"] == "2026.12.31.1", "Oven Control shows Current Version")
-  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.1", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
+  check(pan.Properties["Current Version"] == "2026.12.31.2", "Oven Control shows Current Version")
+  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.2", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
 end
 
 print("agent Update Status: " .. tostring(agent.Properties["Update Status"]) .. " / Server " .. tostring(agent.Properties["Server Version"]))

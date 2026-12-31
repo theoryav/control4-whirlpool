@@ -9,7 +9,7 @@
   the Whirlpool Cloud Agent, which this driver finds automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.31.1"
+DRIVER_VERSION = "2026.12.31.2"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")

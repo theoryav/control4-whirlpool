@@ -2,6 +2,21 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Whirlpool Oven Control only: new tile icons, a shaded stainless range for each state (off, preheating, cooking, cook time done, door open, needs attention, offline). Installs over 2026.12.30.5 or later with the updater; no re-add.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.2/whirlpool_oven_control.c4z",
+          "sha256": "2ae31fcd2c3f5bf9e749a6df8702b788d55158b635d1faf5937d4a932365f6c9"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.1",
       "status": "beta",
       "critical": false,
