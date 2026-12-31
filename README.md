@@ -12,8 +12,8 @@ Whirlpool's cloud; each oven cavity then appears in Control4 as a thermostat, wi
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.3 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
-| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + uibutton (web page) + light_v2 | 2026.12.30.3 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, an Oven Control page tile and an Oven Light |
+| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.4 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
+| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + uibutton (web page) + light_v2 | 2026.12.30.4 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, an Oven Control page tile and an Oven Light |
 
 Versions are dates: YYYY.MM.DD.N, where N counts builds made that day. Version 2026.12.30.1 is the
 first release under the Whirlpool name. Earlier versions (1.x) were called KitchenAid Cloud Agent and
@@ -25,8 +25,9 @@ KitchenAid Oven. The file names changed, so it is added as a new driver rather t
   Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.
   A Yes/No property per mode hides the modes a cavity doesn't have.
 - Setpoint range follows the selected mode (for example Broil 450&ndash;550&nbsp;&deg;F, Proof fixed at 100&nbsp;&deg;F).
-- **Oven Control** tile: a full-screen oven page next to the thermostat tile, with only the cavity's own
-  modes, temperature range, cook time, probe target (Probe modes), light and (if allowed) Sabbath switch.
+- **Oven Control** tile: a full-screen oven page next to the thermostat tile: Remote Start status, a range
+  drawing, the cavity's own modes and temperature ranges, cook time, probe target (Probe modes), When cycle
+  complete and the light. On a double oven it switches between the two ovens.
   Shows under Comfort once when the driver is added; nothing to connect.
 - Oven temperature, preheat / cooking state, door, oven light and Sabbath mode status.
 - Oven light as a Control4 light (on/off) and from keypad buttons (toggle, on, off with LED feedback).
@@ -67,7 +68,7 @@ Confirmed working on real hardware. Versions are the driver versions it was test
 
 Control4 controller tested: CORE 3 running OS 4.3.0
 
-**2026.12.30.3 has not been fully confirmed on hardware yet.** The Oven Control page is new and untested. Its cook control is the same code as the
+**2026.12.30.4 has not been fully confirmed on hardware yet.** The Oven Control page is new and untested. Its cook control is the same code as the
 KitchenAid-named builds, renamed, with the updater and Driver Hub add-ons; 2026.12.30.1 installed and updated correctly. It is published as a beta.
 
 ## Untested or partly tested

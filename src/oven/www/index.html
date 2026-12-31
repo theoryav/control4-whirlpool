@@ -30,6 +30,11 @@
   .lightBtn.on { background: rgba(255,207,107,.16); color: #ffd77a; box-shadow: 0 0 18px rgba(255,207,107,.18); }
   .lightBtn:disabled { opacity: .4; }
 
+  .seg { display: flex; background: var(--card); border-radius: 16px; padding: 4px; margin-top: 14px; }
+  .seg button { flex: 1; padding: 12px 6px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg button.on { background: var(--card2); color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); }
+  .seg .hot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--heat); margin-left: 6px; vertical-align: middle; }
+  .tap { cursor: pointer; }
   .hero { position: relative; margin-top: 16px; border-radius: 24px; background: var(--card); padding: 18px 16px 16px; overflow: hidden; transition: background .4s; }
   .hero.cooking { background: radial-gradient(120% 90% at 50% 100%, rgba(240,140,48,.22), rgba(26,29,36,0) 60%), var(--card); }
   .pic { width: 100%; max-width: 380px; margin: 0 auto; }
@@ -102,6 +107,7 @@
     <button class="lightBtn" id="light"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg><span id="lightText">Light</span></button>
   </div>
 
+  <div class="seg hidden" id="tabs"></div>
   <section class="hero" id="hero">
     <div class="pic"><svg viewBox="0 0 360 250" aria-hidden="true">
       <defs>
@@ -133,6 +139,7 @@
         <rect x="38" y="102" width="84" height="86" rx="4" fill="url(#glass)"/>
         <ellipse id="glowL" cx="80" cy="150" rx="46" ry="40" fill="url(#glow)" opacity="0"/>
         <rect id="lampL" x="38" y="102" width="84" height="86" rx="4" fill="#ffe7a6" opacity="0"/>
+        <rect id="selL" x="21" y="77" width="118" height="146" rx="5" fill="none" stroke="#c9a24a" stroke-width="3" opacity="0"/>
       </g>
       <g id="doorR">
         <rect x="142" y="80" width="194" height="140" rx="3" fill="url(#steel)" stroke="#9fa5ad" stroke-width="2"/>
@@ -140,6 +147,7 @@
         <rect x="160" y="102" width="158" height="86" rx="4" fill="url(#glass)"/>
         <ellipse id="glowR" cx="239" cy="150" rx="80" ry="40" fill="url(#glow)" opacity="0"/>
         <rect id="lampR" x="160" y="102" width="158" height="86" rx="4" fill="#ffe7a6" opacity="0"/>
+        <rect id="selR" x="139" y="77" width="200" height="146" rx="5" fill="none" stroke="#c9a24a" stroke-width="3" opacity="0"/>
       </g>
       <rect x="18" y="224" width="324" height="14" rx="2" fill="#b9bec5"/>
       <rect id="markL" x="62" y="228" width="36" height="5" rx="2.5" fill="#f08c30" opacity="0"/>
@@ -177,7 +185,9 @@
   "use strict";
   var HAS_C4 = typeof window.C4 !== "undefined" && window.C4 && typeof window.C4.sendCommand === "function";
   var DONE = ["Hold Temperature", "Keep Warm", "Turn Off"];
-  var S = null;
+  var S = null;                    // the oven on screen
+  var ALL = null;                  // this driver's oven plus the other cavity
+  var viewId = null;
   var sel = { mode: "", temp: 350, probe: 160, cook: 0, done: "Hold Temperature" };
   var dirty = false, lastSeq = -1, lastHeard = 0, busyUntil = 0, toastTimer = null, lastErr = "", wasCooking = null, sheet = null;
 
@@ -186,6 +196,8 @@
 
   // ---- talking to the driver ------------------------------------------------
   function send(obj) {
+    // every oven command names the oven it is for
+    if (S && obj.action !== "LOG" && obj.action !== "GET_STATE") obj.target = S.id;
     if (!HAS_C4) { demoCommand(obj); return; }
     try { window.C4.sendCommand("PANEL", JSON.stringify(obj), true, true); } catch (e) { console.log("sendCommand failed", e); }
   }
@@ -221,8 +233,8 @@
     if (!st) return false;
     lastHeard = Date.now();
     if (st.seq === lastSeq && S) return true;
-    lastSeq = st.seq; S = st; busyUntil = 0;
-    sync(); render(); if (sheet) openSheet(sheet);
+    lastSeq = st.seq; ALL = st; busyUntil = 0;
+    pickView(); sync(); render(); if (sheet) openSheet(sheet);
     return true;
   }
   function receiveArgs(kind, args) {
@@ -235,6 +247,26 @@
   window.onSendCommandError = function (m) { toast("Could not reach the controller"); console.log(m); };
   window.onSubscribeToDataToUiError = function (m) { send({ action: "LOG", text: "subscribeToDataToUi error: " + m }); };
   window.onSubscribeToVariableError = function (n, m) { send({ action: "LOG", text: "subscribeToVariable error " + n + ": " + m }); };
+
+  // ---- which oven is on screen -------------------------------------------------
+  function ovens() {
+    if (!ALL) return [];
+    var list = [ALL];
+    (ALL.others || []).forEach(function (o) { list.push(o); });
+    return list;
+  }
+  function sideOf(o) { return !o.double ? "R" : (o.cavity === "L" ? "L" : "R"); }
+  function pickView() {
+    var list = ovens(), found = null;
+    list.forEach(function (o) { if (o.id === viewId) found = o; });
+    if (!found) { found = ALL; viewId = ALL.id; }
+    S = found;
+  }
+  function switchTo(id) {
+    if (!ALL || id === viewId) return;
+    viewId = id; dirty = false; wasCooking = null; sel.mode = "";   // unsent settings are dropped
+    closeSheet(); pickView(); sync(); render();
+  }
 
   // ---- selection ------------------------------------------------------------
   function modeSpec(name) { if (!S) return null; for (var i = 0; i < S.modes.length; i++) if (S.modes[i].name === name) return S.modes[i]; return null; }
@@ -283,12 +315,30 @@
     $("conn").textContent = S.text || "Offline";
     $("door").className = "tag warn" + (S.door ? "" : " hidden");
 
-    // drawing: this cavity's door glows while heating, the window lights with the light
-    var side = !S.double ? "R" : (S.cavity === "L" ? "L" : "R"), other = side === "L" ? "R" : "L";
-    var heat = S.cooking ? (S.preheating ? 0.55 : 0.9) : 0;
-    $("glow" + side).setAttribute("opacity", heat); $("glow" + other).setAttribute("opacity", 0);
-    $("lamp" + side).setAttribute("opacity", S.light ? 0.45 : 0); $("lamp" + other).setAttribute("opacity", 0);
-    $("mark" + side).setAttribute("opacity", S.double ? 1 : 0); $("mark" + other).setAttribute("opacity", 0);
+    // drawing: each oven's door glows while it heats and lights with its light; the one on screen is marked
+    ["L", "R"].forEach(function (x) {
+      ["glow", "lamp", "mark", "sel"].forEach(function (k) { $(k + x).setAttribute("opacity", 0); });
+      $("door" + x).setAttribute("class", "");
+    });
+    var list = ovens();
+    list.forEach(function (o) {
+      var x = sideOf(o);
+      $("glow" + x).setAttribute("opacity", o.cooking ? (o.preheating ? 0.55 : 0.9) : 0);
+      $("lamp" + x).setAttribute("opacity", o.light ? 0.45 : 0);
+      if (list.length > 1) $("door" + x).setAttribute("class", "tap");
+    });
+    var side = sideOf(S);
+    if (list.length > 1) { $("mark" + side).setAttribute("opacity", 1); $("sel" + side).setAttribute("opacity", 1); }
+    // oven tabs when both cavities are known
+    var tabs = "";
+    if (list.length > 1) {
+      list.slice().sort(function (a, b) { return sideOf(a) < sideOf(b) ? -1 : 1; }).forEach(function (o) {
+        tabs += '<button class="' + (o.id === S.id ? "on" : "") + '" data-oven="' + o.id + '">' + esc(o.name) +
+          (o.cooking ? ' <i class="hot"></i>' : "") + "</button>";
+      });
+    }
+    $("tabs").innerHTML = tabs;
+    $("tabs").className = "seg" + (list.length > 1 ? "" : " hidden");
     $("panelText").textContent = S.cooking && typeof S.temp === "number" ? S.temp + "\u00b0" : (S.connected ? "OFF" : "--");
     $("light").className = "lightBtn" + (S.light ? " on" : "");
     $("lightText").textContent = S.light ? "Light On" : "Light Off";
@@ -327,7 +377,8 @@
     $("fDone").className = "field" + (S.cooking && d.done ? " changed" : "");
 
     // buttons
-    $("go").textContent = S.cooking ? (d.any ? "Update" : "Cooking") : "Start";
+    var who = ovens().length > 1 ? " " + S.name : "";
+    $("go").textContent = S.cooking ? (d.any ? "Update" + who : "Cooking") : "Start" + who;
     $("go").disabled = !S.connected || !m || (S.cooking && !d.any) || S.remote === false;
     $("stop").className = "btn outline" + (S.cooking ? "" : " hidden");
     $("stop").disabled = !S.connected;
@@ -401,6 +452,11 @@
       }
       return;
     }
+    if ((el = closest(t, "data-oven"))) { switchTo(Number(el.getAttribute("data-oven"))); return; }
+    var door = t;
+    while (door && door !== document && door.id !== "doorL" && door.id !== "doorR") door = door.parentNode;
+    if (door === document) door = null;
+    if (door) { var want = door.id.slice(-1); ovens().forEach(function (o) { if (sideOf(o) === want) switchTo(o.id); }); return; }
     if ($("fMode").contains(t)) { openSheet("mode"); return; }
     if ($("fTemp").contains(t)) { if (!$("fTemp").disabled) openSheet("temp"); return; }
     if ($("fCook").contains(t)) { openSheet("cook"); return; }
@@ -429,33 +485,43 @@
   } else startDemo();
 
   // ---- preview outside Control4 ---------------------------------------------
-  var demo;
-  function startDemo() {
-    var d = document.createElement("div"); d.className = "demo"; d.textContent = "Preview - not connected to Control4"; document.body.appendChild(d);
-    demo = { v: 1, seq: 1, name: "Left Oven", connected: true, text: "Off", cooking: false, preheating: false, mode: "", lastMode: "Bake",
+  var demo, demoSeq = 1;
+  function demoOven(id, name, cavity) {
+    return { id: id, name: name, connected: true, text: "Off", cooking: false, preheating: false, mode: "", lastMode: "Bake",
       setpoint: 350, temp: null, probeMin: 130, probeMax: 185, probeTarget: 160, probeIn: false, probeTemp: null,
       cookSet: 0, cookLeft: 0, cookRunning: false, maxCook: 43140, light: false, door: false, sabbath: false, sabbathControl: false,
-      remote: true, cavity: "L", double: true, error: "",
+      remote: true, cavity: cavity, double: true, error: "",
       modes: [{ name: "Bake", min: 175, max: 500, probe: false, done: "Hold Temperature" }, { name: "Convect Bake", min: 175, max: 500, probe: false, done: "Hold Temperature" },
               { name: "Convect Roast", min: 175, max: 500, probe: false, done: "Keep Warm" }, { name: "Probe Bake", min: 175, max: 500, probe: true, done: "Hold Temperature" },
-              { name: "Keep Warm", min: 150, max: 200, probe: false, done: "Hold Temperature" }, { name: "Proof", min: 100, max: 100, probe: false, done: "Hold Temperature" }] };
+              { name: "Keep Warm", min: 150, max: 200, probe: false, done: "Hold Temperature" }, { name: "Proof", min: 100, max: 100, probe: false, done: "Hold Temperature" }]
+        .concat(cavity === "U" ? [{ name: "Broil", min: 450, max: 550, probe: false, done: "Hold Temperature" }] : []) };
+  }
+  function demoPush() {
+    var st = JSON.parse(JSON.stringify(demo[1])); st.v = 1; st.seq = ++demoSeq; st.others = [demo[2]];
+    receiveOne(JSON.stringify(st));
+  }
+  function startDemo() {
+    var d = document.createElement("div"); d.className = "demo"; d.textContent = "Preview - not connected to Control4"; document.body.appendChild(d);
+    demo = { 1: demoOven(1, "Left Oven", "L"), 2: demoOven(2, "Right Oven", "U") };
     var q = location.hash.replace("#", "");
-    if (q === "cooking") { demo.name = "Right Oven"; demo.cavity = "U"; demoCommand({ action: "START", mode: "Convect Roast", temp: 400, cookTime: 5400 }); demo.preheating = false; demo.temp = 398; demo.cookRunning = true; demo.cookLeft = 3120; demo.light = true; }
-    if (q === "preheat") { demoCommand({ action: "START", mode: "Bake", temp: 375, cookTime: 0 }); demo.temp = 240; }
-    if (q === "remoteoff") demo.remote = false;
-    receiveOne(JSON.stringify(demo));
+    var r = demo[2];
+    if (q === "cooking" || q === "right") { r.cooking = true; r.mode = "Convect Roast"; r.setpoint = 400; r.temp = 398; r.cookSet = 5400; r.cookLeft = 3120; r.cookRunning = true; r.light = true; r.text = "Cooking"; }
+    if (q === "preheat") { var l = demo[1]; l.cooking = l.preheating = true; l.mode = "Bake"; l.setpoint = 375; l.temp = 240; l.text = "Preheating"; }
+    if (q === "remoteoff") demo[1].remote = false;
+    demoPush();
+    if (q === "cooking" || q === "right") switchTo(2);
     if (q === "sheet") openSheet("temp");
     if (q === "modes") openSheet("mode");
   }
   function demoCommand(o) {
     if (!demo) return;
-    if (o.action === "START") { demo.cooking = true; demo.preheating = true; demo.mode = o.mode; demo.lastMode = o.mode; demo.setpoint = o.temp;
-      demo.temp = demo.temp || 120; demo.cookSet = o.cookTime || 0; demo.text = "Preheating"; if (o.probe) demo.probeTarget = o.probe; }
-    else if (o.action === "STOP") { demo.cooking = demo.preheating = false; demo.mode = ""; demo.temp = null; demo.cookSet = demo.cookLeft = 0; demo.text = "Off"; }
-    else if (o.action === "LIGHT") demo.light = !!o.on;
-    else if (o.action === "WHEN_DONE") demo.modes.forEach(function (x) { if (x.name === o.mode) x.done = o.value; });
-    demo.seq++;
-    setTimeout(function () { receiveOne(JSON.stringify(demo)); }, 300);
+    var x = demo[o.target] || demo[1];
+    if (o.action === "START") { x.cooking = true; x.preheating = true; x.mode = o.mode; x.lastMode = o.mode; x.setpoint = o.temp;
+      x.temp = x.temp || 120; x.cookSet = o.cookTime || 0; x.text = "Preheating"; if (o.probe) x.probeTarget = o.probe; }
+    else if (o.action === "STOP") { x.cooking = x.preheating = false; x.mode = ""; x.temp = null; x.cookSet = x.cookLeft = 0; x.text = "Off"; }
+    else if (o.action === "LIGHT") x.light = !!o.on;
+    else if (o.action === "WHEN_DONE") x.modes.forEach(function (m) { if (m.name === o.mode) m.done = o.value; });
+    setTimeout(demoPush, 300);
   }
 })();
 </script>

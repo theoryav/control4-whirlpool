@@ -616,7 +616,7 @@ do
   local function result(action)
     for i = #got, 1, -1 do if got[i].cmd == "HUB_ACTION_RESULT" and got[i].p.ACTION == action then return got[i].p end end
   end
-  check(agent.Properties["Current Version"] == "2026.12.30.3" and oven.Properties["Current Version"] == "2026.12.30.3", "updater shows Current Version 2026.12.30.3")
+  check(agent.Properties["Current Version"] == "2026.12.30.4" and oven.Properties["Current Version"] == "2026.12.30.4", "updater shows Current Version 2026.12.30.4")
   agent.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   local reg
   for _, g in ipairs(got) do if g.cmd == "HUB_REGISTER" then reg = g.p.DATA end end
@@ -632,9 +632,36 @@ do
   oven.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   oven.ExecuteCommand("HUB_RUN_ACTION", { HUB = "300", REQ = "3", ACTION = "oven_report", ARGS = "{}" }); advance(500)
   r = result("oven_report")
-  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.3", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
+  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.4", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
   oven.ExecuteCommand("WH_OVEN_LIST", { ITEMS = "", SIGNED_IN = "1" })
   check(true, "driver messages still reach the driver with the add-ons installed")
+end
+
+-- the oven page switches to the other cavity: state from the other oven driver, commands passed to it
+do
+  local both = function(n)
+    if n == "whirlpool_oven.c4z" then return { ["200"] = "Oven", ["201"] = "Oven 2" } end
+    if n == "whirlpool_cloud_agent.c4z" then return { ["100"] = "Agent" } end
+    return {}
+  end
+  local oven2 = newEnv("oven", OVEN_DIR, 201); devs[201] = oven2
+  oven2._route = route; oven2._find = both; oven._find = both; agent._find = both
+  oven2._persist.Oven = "WPR4ABC:U"
+  loadDefaults(oven2, OVEN_DIR)
+  oven2.OnDriverInit(); oven2.OnDriverLateInit(); advance(12000)
+  oven.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(500)
+  local p = cjson.decode(oven._vars.PANEL_STATE)
+  check(p.id == 200 and #p.others == 1 and p.others[1].id == 201 and p.others[1].cavity == "U" and p.cavity == "L", "page has the other cavity's state")
+  oven.ExecuteCommand("PANEL", { data = '{"action":"LIGHT","on":true,"target":201}' }); advance(1000)
+  check(body().OvenUpperCavity_DisplaySetLightOn == "1" and body().OvenLowerCavity_DisplaySetLightOn == nil, "light for the other oven goes to the upper cavity only")
+  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Bake","temp":400,"target":201}' }); advance(1000)
+  check(body().OvenUpperCavity_CycleSetCommonMode == "2" and body().OvenLowerCavity_CycleSetCommonMode == nil, "Start for the other oven starts the upper cavity")
+  local n = #cloud.commands
+  oven.ExecuteCommand("PANEL", { data = '{"action":"STOP","target":999}' }); advance(1000)
+  check(#cloud.commands == n, "a command for an unknown oven is not run anywhere")
+  oven2.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(500)
+  local p2 = cjson.decode(oven2._vars.PANEL_STATE)
+  check(p2.id == 201 and p2.others[1] and p2.others[1].id == 200, "the other oven's page can switch back")
 end
 
 print("agent Update Status: " .. tostring(agent.Properties["Update Status"]) .. " / Server " .. tostring(agent.Properties["Server Version"]))

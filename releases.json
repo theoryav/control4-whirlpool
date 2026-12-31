@@ -2,6 +2,26 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.30.4",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Oven Control page restyled: Remote Start status, range drawing, pickers, When cycle complete, and switching between the two ovens of a double oven. Installs over 2026.12.30.3 (no re-add).",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2026.12.30.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.4/whirlpool_cloud_agent.c4z",
+          "sha256": "3201645ba6b9b8b1db013b5eb590853b52536302edf56644955aeb6dca37acc1"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2026.12.30.4",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.4/whirlpool_oven.c4z",
+          "sha256": "e305f3ae8fdc4d0df54afaf4d2225f4bcc6aac40abf7218674e6bea16654ac0d"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.3",
       "status": "beta",
       "critical": false,

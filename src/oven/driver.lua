@@ -10,12 +10,13 @@
   light in Composer and the Control4 lighting interface.
 ]]
 
-DRIVER_VERSION = "2026.12.30.3"
+DRIVER_VERSION = "2026.12.30.4"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
 require("theory_updater")
 AGENT_C4Z = "whirlpool_cloud_agent.c4z"
+OVEN_C4Z = "whirlpool_oven.c4z"
 
 local PROXY = 5001
 local LIGHT_PROXY = 5002
@@ -898,6 +899,18 @@ function SetWhenDone(m, v)
   return true
 end
 
+-- the name people see: the thermostat tile's name in Composer, else the cloud oven name
+function TileName()
+  local name
+  pcall(function()
+    local t = C4:GetBoundConsumerDevices(0, PROXY)
+    if type(t) == "table" then for k in pairs(t) do name = C4:GetDeviceDisplayName(tonumber(k)) break end end
+  end)
+  if type(name) ~= "string" or name == "" then name = Prop("Oven") end
+  if name == "" or name:sub(1, 1) == "(" then name = "Oven" end
+  return name
+end
+
 function PanelJson()
   local st = S.st or {}
   local cooking = st.state == "1" or st.state == "2"
@@ -909,8 +922,7 @@ function PanelJson()
   local reading = C10ToF(st.temp)
   local set, left = tonumber(st.cookSet) or 0, tonumber(st.cookLeft) or 0
   local err = S.lastError and (os.time() - S.lastError.at < 60) and S.lastError.text or ""
-  local name = Prop("Oven")
-  if name == "" or name:sub(1, 1) == "(" then name = "Oven" end
+  local name = TileName()
   local text
   if S.oven == "" then text = "No oven chosen"
   elseif not st.online and st.state == nil then text = "Connecting"
@@ -947,7 +959,9 @@ end
 
 -- publish to the page when something it shows has changed (or when asked)
 function PublishPage(force)
-  local body = PanelJson()
+  local own = PanelJson()
+  if own ~= S.peerSent then S.peerSent = own; SendPeers(own) end
+  local body = '"id":' .. C4:GetDeviceID() .. "," .. own .. ',"others":[' .. PeerList() .. "]"
   if not force and body == S.pageBody then return end
   S.pageBody = body
   S.pageSeq = (S.pageSeq or 0) + 1
@@ -986,6 +1000,22 @@ function PageCommand(tParams)
     return
   end
   if action == "GET_STATE" or action == "" then PublishPage(true); return end
+  local target = tonumber(PGet(tParams, "TARGET"))
+  if target and target ~= C4:GetDeviceID() then
+    -- for the other cavity: only to a known peer, never run here
+    if S.peers[target] and IsPeerOven(S.peers[target].oven) then
+      local t = {}
+      for k, v in pairs(tParams) do
+        if type(v) ~= "table" and tostring(k):lower() ~= "target" then t[#t + 1] = JsonStr(tostring(k):lower()) .. ":" .. JsonStr(tostring(v)) end
+      end
+      C4:SendToDevice(target, "WH_PEER_CMD", { DEVICE = tostring(C4:GetDeviceID()), JSON = "{" .. table.concat(t, ",") .. "}" }, true)
+      LogCommand("Page " .. action .. " for device " .. target, {})
+    else
+      SetError("The other oven is not available")
+      PublishPage()
+    end
+    return
+  end
   LogCommand("Page " .. action, tParams)
   PanelCommand(action, tParams)
   PublishPage()
@@ -1037,6 +1067,57 @@ function PanelCommand(action, p)
   else
     SetError("Unknown page command " .. action)
   end
+end
+
+
+---------------------------------------------------------------------------
+-- Other cavity of the same oven: the page can switch to it. Each oven
+-- driver keeps its own state and settings; the page's driver shows the
+-- other driver's state and passes commands to it.
+---------------------------------------------------------------------------
+S.peers = {}
+
+function OvenDrivers()
+  local ids, me = {}, C4:GetDeviceID()
+  local ok, devs = pcall(C4.GetDevicesByC4iName, C4, OVEN_C4Z)
+  if ok and type(devs) == "table" then
+    for k in pairs(devs) do local id = tonumber(k); if id and id ~= me then ids[#ids + 1] = id end end
+  end
+  return ids
+end
+
+function SendPeers(own, only)
+  local p = { DEVICE = tostring(C4:GetDeviceID()), OVEN = S.oven, JSON = own or PanelJson() }
+  for _, dev in ipairs(only and { only } or OvenDrivers()) do C4:SendToDevice(dev, "WH_PEER_STATE", p, true) end
+end
+
+function PeerHello()
+  for _, dev in ipairs(OvenDrivers()) do C4:SendToDevice(dev, "WH_PEER_HELLO", { DEVICE = tostring(C4:GetDeviceID()) }, true) end
+end
+
+-- a peer counts when it is the other cavity of this oven
+function IsPeerOven(key)
+  local said, cav = tostring(key or ""):match("^(.-):(%a)$")
+  return said and said ~= "" and said == S.oven:match("^(.-):") and cav ~= Cavity()
+end
+
+function ReceivePeer(p)
+  local dev = tonumber(p.DEVICE)
+  if not dev then return end
+  if IsPeerOven(p.OVEN) and type(p.JSON) == "string" and p.JSON:sub(1, 1) == '"' then
+    S.peers[dev] = { oven = p.OVEN, json = p.JSON, at = os.time() }
+  else
+    S.peers[dev] = nil
+  end
+  PublishPage()
+end
+
+function PeerList()
+  local out = {}
+  for dev, peer in pairs(S.peers) do
+    if IsPeerOven(peer.oven) then out[#out + 1] = '{"id":' .. dev .. "," .. peer.json .. "}" end
+  end
+  return table.concat(out, ",")
 end
 
 ---------------------------------------------------------------------------
@@ -1145,6 +1226,16 @@ function ExecuteCommand(strCommand, tParams)
     ReceiveList(tParams); return
   elseif strCommand == "WH_ERROR" then
     SetError(tParams.MESSAGE); Fire("Command Failed"); return
+  elseif strCommand == "WH_PEER_STATE" then
+    ReceivePeer(tParams); return
+  elseif strCommand == "WH_PEER_HELLO" then
+    local dev = tonumber(tParams.DEVICE)
+    if dev then SendPeers(nil, dev) end
+    return
+  elseif strCommand == "WH_PEER_CMD" then
+    local ok, t = pcall(C4.JsonDecode, C4, tostring(tParams.JSON or ""))
+    if ok and type(t) == "table" then t.target = nil; t.TARGET = nil; PageCommand(t) end
+    return
   elseif strCommand == "PANEL" or strCommand == "GET_STATE" then
     if strCommand == "GET_STATE" then tParams.ACTION = "GET_STATE" end
     PageCommand(tParams); return
@@ -1169,7 +1260,9 @@ function OnPropertyChanged(strProperty)
       S.oven = key
       C4:PersistSetValue("Oven", key)
       S.st, S.connected = {}, nil
+      S.peers = {}
       Hello()
+      PeerHello()
     end
   elseif strProperty:match("^Mode %- ") then
     Notify("ALLOWED_HVAC_MODES_CHANGED", { MODES = HvacModes() })
@@ -1220,6 +1313,7 @@ function OnDriverLateInit()
   C4:SetTimer(3000, function() Hello() end)
   C4:SetTimer(3500, function() C4:SendToProxy(PANEL_PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
   C4:SetTimer(5000, function() ShowPanel.firstInit() end)
+  C4:SetTimer(6000, function() PeerHello(); SendPeers() end)
   C4:SetTimer(10000, function() SendAll() end)
   -- re-announce every 5 minutes (covers agent restarts)
   C4:SetTimer(300000, function() Hello() end, true)
