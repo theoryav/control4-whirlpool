@@ -311,7 +311,7 @@ function ApplyStatus(p)
     food = f("FOOD"), easy = f("EASY"), proof = f("PROOF"), probeIn = f("PROBE_IN"), probeTarget = f("PROBE_TARGET"),
     probeTemp = f("PROBE_TEMP"), probeDisplay = f("PROBE_DISPLAY"),
     cookSet = f("COOKTIME_SET"), cookLeft = f("COOKTIME_LEFT"), cookState = f("COOKTIME_STATE"),
-    sabbath = p.SABBATH or "",
+    sabbath = p.SABBATH or "", remote = p.REMOTE or "",
   }
   S.st = st
 
@@ -808,6 +808,8 @@ function ReceiveList(p)
     if key then
       items[#items + 1] = name
       S.items[name] = key
+      local said = S.oven:match("^(.-):")
+      if said and key:match("^(.-):") == said and key ~= S.oven then S.double = true end
       if key == S.oven then current = name end
     end
   end
@@ -885,13 +887,24 @@ function PanelModes()
   return list
 end
 
+DONE_NAME = { ["1"] = "Hold Temperature", ["2"] = "Keep Warm", ["3"] = "Turn Off" }
+
+-- When Done for one mode, from the page (kept in that mode's property)
+function SetWhenDone(m, v)
+  if not WHEN_DONE[v] then return false end
+  local n = "When Done - " .. m.name
+  if Properties then Properties[n] = v end
+  C4:UpdateProperty(n, v)
+  return true
+end
+
 function PanelJson()
   local st = S.st or {}
   local cooking = st.state == "1" or st.state == "2"
   local modes = {}
   for _, m in ipairs(PanelModes()) do
     modes[#modes + 1] = "{" .. table.concat({ '"name":' .. JsonStr(m.name), '"min":' .. m.min, '"max":' .. m.max,
-      '"probe":' .. JsonBool(m.probe) }, ",") .. "}"
+      '"probe":' .. JsonBool(m.probe), '"done":' .. JsonStr(DONE_NAME[WhenDone(m)]) }, ",") .. "}"
   end
   local reading = C10ToF(st.temp)
   local set, left = tonumber(st.cookSet) or 0, tonumber(st.cookLeft) or 0
@@ -925,6 +938,8 @@ function PanelJson()
     '"light":' .. (st.light == "1" and "true" or (st.light == "0" and "false" or "null")),
     '"door":' .. (st.door == "1" and "true" or (st.door == "0" and "false" or "null")),
     '"sabbath":' .. JsonBool(st.sabbath == "1"),
+    '"remote":' .. (st.remote == "1" and "true" or (st.remote == "0" and "false" or "null")),
+    '"cavity":' .. JsonStr(Cavity()), '"double":' .. JsonBool(S.double == true),
     '"sabbathControl":' .. JsonBool(SabbathControl()),
     '"error":' .. JsonStr(err),
   }, ",")
@@ -998,6 +1013,8 @@ function PanelCommand(action, p)
     else
       secs = 0
     end
+    local wd = PGet(p, "WHENDONE")
+    if wd then SetWhenDone(m, tostring(wd)) end
     S.cookTime = secs
     S.holdExpect = os.time() + 20
     SetHoldMode(secs > 0 and HoldName(secs) or "Off")
@@ -1012,6 +1029,9 @@ function PanelCommand(action, p)
   elseif action == "SABBATH" then
     local on = PGet(p, "ON")
     Sabbath(on == true or on == "true" or on == "1")
+  elseif action == "WHEN_DONE" then
+    local m = ModeByName(PGet(p, "MODE"))
+    if not (m and SetWhenDone(m, tostring(PGet(p, "VALUE") or ""))) then SetError("When Done not understood") end
   elseif action == "REFRESH" then
     Send("REFRESH")
   else

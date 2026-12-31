@@ -772,6 +772,7 @@ function SendStatus(o)
     LIVE = S.ws.stomp and "1" or "0",
     CONTROL_LOCK = o.attrs.Sys_OperationSetControlLock or "",
     SABBATH = o.attrs.Sys_OperationSetSabbathModeEnabled or "",
+    REMOTE = o.attrs.XCat_RemoteSetRemoteControlEnable or "",
   }
   for cav in pairs(CAVITIES) do
     p[cav .. "_STATE"] = A(o, cav, "OpStatusState") or ""

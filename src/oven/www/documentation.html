@@ -26,14 +26,14 @@
 <p><b>Tested</b> on a KitchenAid double oven. The cook modes and their settings were learned from that oven; other models may use different codes, which show as an unrecognised cook mode. Most ovens need Remote Enable turned on at the oven before they accept a start from the cloud. If a command is refused, Last Error says so and <b>Command Failed</b> fires.</p>
 
 <h2>Oven Control page</h2>
-<p>A full-screen page for the same oven cavity, next to the thermostat tile. It shows the current temperature against the setpoint, preheating and cooking, cook time left, the probe reading and whether the door is open. It offers only what this oven has:</p>
+<p>A full-screen page for the same oven cavity, next to the thermostat tile. At the top: the oven's name, Remote Start on or off (as the oven reports it), door open, and an Oven Light button. A drawing of the range marks this oven and glows while it heats or while the light is on. Below it, the current temperature against the setpoint, preheating and time left.</p>
 <ul>
-<li>Cook modes: the modes set to Yes (only Sabbath Bake while Sabbath mode is on), each with its own temperature range. Proof and Rapid Proof show their fixed temperature.</li>
-<li>Temperature, cook time (None, then 5 minute steps to 1 hour and 15 minute steps to 11:59) and, in the Probe modes, the probe target.</li>
-<li><b>Start</b> starts the cook with all of these at once. While cooking, a change shows <b>Update</b>, which restarts the cook with the new settings. <b>Off</b> cancels the cook.</li>
-<li>Oven light on/off. A Sabbath mode switch only when Sabbath Control is Allow On/Off.</li>
+<li><b>Cook mode</b>: the modes set to Yes (only Sabbath Bake while Sabbath mode is on), each with its own temperature range.</li>
+<li><b>Temperature</b>, <b>Cook time</b> (0, then 5 minute steps to 1 hour and 15 minute steps to 11h 59m), and <b>Probe target</b> in the Probe modes.</li>
+<li><b>When cycle complete</b>: Hold temperature, Keep warm or Turn off. This is the same setting as the When Done property for that mode, so a change on the page is kept.</li>
+<li><b>Start</b> starts the cook with all of these at once. While cooking, a change shows <b>Update</b>, which restarts the cook with the new settings. <b>Turn Off</b> cancels the cook. Start is greyed out while the oven reports Remote Start off.</li>
 </ul>
-<p>When Done stays a property per mode. Nothing needs to be connected. The page works on touch screens and the Control4 app.</p>
+<p>The oven light on the page and the Oven Light device are the same light: a change in one shows in the other. Nothing needs to be connected.</p>
 
 <h2>Properties</h2>
 <table><tr><th>Property</th><th>Description</th></tr>
