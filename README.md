@@ -88,7 +88,7 @@ Confirmed working on real hardware. Versions are the driver versions it was test
 | Brand | Model | Type | Firmware / app version | Driver version | Verified | Notes |
 |---|---|---|---|---|---|---|
 | KitchenAid | KFGC558JSS05 | 48" gas range, double oven (cloud data model `DDM_COOKING_U2_KADoubleGas_V2`) | Wi-Fi module 9.0.0 | Agent 1.0.x, oven 1.0.x &ndash; 1.1.x (KitchenAid-named builds) | Sign-in (KitchenAid app, North America), oven list, start and stop a cook, set temperature, current temperature, live updates | Cook mode, probe, cook time, "When done" and Sabbath codes were read from this oven while it was run from its own panel and app. The lower cavity has no Broil; the upper cavity's Broil is 450&ndash;550&nbsp;&deg;F and its Convect Bake / Convect Roast use different codes from the lower cavity's (handled per cavity). |
-| KitchenAid | KFGC558JSS05 | (same range) | Wi-Fi module 9.0.0 | Agent 2026.12.31.1, Oven Control 2026.12.31.4 | Oven Control: links through the agent, live status for both ovens, Remote Start status, oven light on/off from the page | Installed with the updater, no re-add. |
+| KitchenAid | KFGC558JSS05 | (same range) | Wi-Fi module 9.0.0 | Agent 2026.12.31.1, Oven Control 2026.12.31.4 &ndash; 2026.12.31.5 | Oven Control: links through the agent, live status for both ovens, Remote Start status, oven light on/off from the page, the range drawing following each door (open/closed) and light | Installed with the updater, no re-add. |
 
 Control4 controller tested: CORE 3 running OS 4.3.0
 
@@ -104,7 +104,7 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 | Whirlpool, Maytag and Consul brands, and the Europe region | Untested | See Supported brands above. |
 | Other oven models | Untested | Ovens are found by their cloud data model. A mode this driver doesn't know shows as "unrecognised cook mode" in the oven's Status. |
 | Starting Convect Pastry, Probe, Proof, Rapid Proof and Sabbath Bake from Control4 | Untested | Codes come from the tested oven's own reports. |
-| Oven Control: start, update and turn off from the page, tile status icons, the oven drawing's states | Untested on hardware | Status, Remote Start and the page Light button are confirmed (see above). |
+| Oven Control: start, update and turn off from the page, tile status icons, the drawing's preheat / cooking / done / error states | Untested on hardware | Status, Remote Start, the page Light button and the drawing's doors and lights are confirmed (see above). |
 | Oven light relay connection and keypad buttons | Untested on hardware | |
 | Cook time (Hold) and When Done from Control4 | Untested | The oven takes the cook time with the start command, so a change restarts the cook with the same mode and temperature. |
 | Turning Sabbath mode on/off from Control4 | Untested | Off by default (Sabbath Control = Status Only). |
