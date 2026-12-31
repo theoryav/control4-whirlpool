@@ -2,6 +2,21 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.31.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Whirlpool Oven Control only: fixes the page's Light button (and Sabbath switch) doing nothing when the Navigator passes on/off as text. Updater install, no re-add.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2026.12.31.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.31.3/whirlpool_oven_control.c4z",
+          "sha256": "ebf15eb272a998ab835a948eeb1c6f3a75d43a90de909afab1ee34f6ab4b53db"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.2",
       "status": "beta",
       "critical": false,

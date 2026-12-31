@@ -9,7 +9,7 @@
   the Whirlpool Cloud Agent, which this driver finds automatically.
 ]]
 
-DRIVER_VERSION = "2026.12.31.2"
+DRIVER_VERSION = "2026.12.31.3"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
@@ -602,6 +602,13 @@ local function PGet(t, k)
   return nil
 end
 
+-- the Navigator can hand JSON booleans over as strings ("True"/"False")
+local function Truthy(v)
+  if v == true then return true end
+  v = tostring(v or ""):lower()
+  return v == "true" or v == "1" or v == "on" or v == "yes"
+end
+
 function PageCommand(tParams)
   local action = PGet(tParams, "ACTION")
   if not action then
@@ -626,8 +633,7 @@ function PageCommand(tParams)
   LogCommand("Page " .. action, tParams)
   local c = CavFrom(PGet(tParams, "TARGET"))
   if action == "SABBATH" then
-    local on = PGet(tParams, "ON")
-    Sabbath(on == true or on == "true" or on == "1")
+    Sabbath(Truthy(PGet(tParams, "ON")))
   elseif action == "REFRESH" then
     Send("U", "REFRESH")
   elseif not c then
@@ -638,8 +644,7 @@ function PageCommand(tParams)
       { probe = tonumber(PGet(tParams, "PROBE")), cookTime = tonumber(PGet(tParams, "COOKTIME")) or 0, whenDone = PGet(tParams, "WHENDONE") })
   elseif action == "STOP" then OvenOff(c)
   elseif action == "LIGHT" then
-    local on = PGet(tParams, "ON")
-    Light(c, on == true or on == "true" or on == "1")
+    Light(c, Truthy(PGet(tParams, "ON")))
   elseif action == "WHEN_DONE" then
     local m = ModeByName(PGet(tParams, "MODE"))
     if not (m and SetWhenDone(c, m, tostring(PGet(tParams, "VALUE") or ""))) then SetError("When Done not understood", c) end

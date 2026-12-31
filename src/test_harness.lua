@@ -694,6 +694,11 @@ do
   local opened
   for i = before + 1, #pan._proxy do if pan._proxy[i].b == 400 and pan._proxy[i].c == "OPENED" then opened = true end end
   check(opened, "light turned off at the oven reports opened on the relay")
+  -- the Android Navigator passes the page's JSON as parameters with booleans as "True"/"False"
+  pan.ExecuteCommand("PANEL", { action = "LIGHT", on = "True", target = "U" }); advance(300)
+  check(body().OvenUpperCavity_DisplaySetLightOn == "1" and page().light == true, "page Light with on=True (string) turns the light on")
+  pan.ExecuteCommand("PANEL", { action = "LIGHT", on = "False", target = "U" }); advance(300)
+  check(body().OvenUpperCavity_DisplaySetLightOn == "0" and page().light == false, "page Light with on=False (string) turns it off")
   pan.ReceivedFromProxy(310, "DO_PUSH", {}); advance(300)
   check(body().OvenLowerCavity_DisplaySetLightOn == "0", "lower keypad toggle")
 
@@ -715,8 +720,8 @@ do
   -- the thermostat driver still works next to it, and both get status
   check(oven._vars.LIGHT_ON ~= nil, "thermostat driver still linked")
   pan.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
-  check(pan.Properties["Current Version"] == "2026.12.31.2", "Oven Control shows Current Version")
-  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.2", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
+  check(pan.Properties["Current Version"] == "2026.12.31.3", "Oven Control shows Current Version")
+  check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.3", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
 end
 
 print("agent Update Status: " .. tostring(agent.Properties["Update Status"]) .. " / Server " .. tostring(agent.Properties["Server Version"]))
