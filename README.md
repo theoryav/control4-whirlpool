@@ -12,8 +12,8 @@ Whirlpool's cloud; each oven cavity then appears in Control4 as a thermostat, wi
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.2 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
-| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + light_v2 | 2026.12.30.2 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, plus an Oven Light |
+| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2026.12.30.3 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them |
+| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 + uibutton (web page) + light_v2 | 2026.12.30.3 | One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint, an Oven Control page tile and an Oven Light |
 
 Versions are dates: YYYY.MM.DD.N, where N counts builds made that day. Version 2026.12.30.1 is the
 first release under the Whirlpool name. Earlier versions (1.x) were called KitchenAid Cloud Agent and
@@ -25,6 +25,9 @@ KitchenAid Oven. The file names changed, so it is added as a new driver rather t
   Probe Convect Bake, Probe Convect Roast, Broil, Convect Broil, Air Fry, Keep Warm, Proof, Rapid Proof.
   A Yes/No property per mode hides the modes a cavity doesn't have.
 - Setpoint range follows the selected mode (for example Broil 450&ndash;550&nbsp;&deg;F, Proof fixed at 100&nbsp;&deg;F).
+- **Oven Control** tile: a full-screen oven page next to the thermostat tile, with only the cavity's own
+  modes, temperature range, cook time, probe target (Probe modes), light and (if allowed) Sabbath switch.
+  Shows under Comfort once when the driver is added; nothing to connect.
 - Oven temperature, preheat / cooking state, door, oven light and Sabbath mode status.
 - Oven light as a Control4 light (on/off) and from keypad buttons (toggle, on, off with LED feedback).
 - Meat probe: target on the thermostat's Extras page, probe temperature, plugged in / removed / target reached events.
@@ -64,7 +67,7 @@ Confirmed working on real hardware. Versions are the driver versions it was test
 
 Control4 controller tested: CORE 3 running OS 4.2.1
 
-**2026.12.30.2 has not been fully confirmed on hardware yet.** Its cook control is the same code as the
+**2026.12.30.3 has not been fully confirmed on hardware yet.** The Oven Control page is new and untested. Its cook control is the same code as the
 KitchenAid-named builds, renamed, with the updater and Driver Hub add-ons; 2026.12.30.1 installed and updated correctly. It is published as a beta.
 
 ## Untested or partly tested
@@ -76,6 +79,7 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 | Whirlpool, Maytag and Consul brands, and the Europe region | Untested | See Supported brands above. |
 | Other oven models | Untested | Ovens are found by their cloud data model. A mode this driver doesn't know shows as "unrecognised cook mode" in the oven's Status. |
 | Starting Convect Pastry, Probe, Proof, Rapid Proof and Sabbath Bake from Control4 | Untested | Codes come from the tested oven's own reports. |
+| Oven Control page tile | Untested on hardware | New in 2026.12.30.3. |
 | Oven light proxy and keypad buttons | Untested on hardware | |
 | Cook time (Hold) and When Done from Control4 | Untested | The oven takes the cook time with the start command, so a change restarts the cook with the same mode and temperature. |
 | Turning Sabbath mode on/off from Control4 | Untested | Off by default (Sabbath Control = Status Only). |
@@ -105,6 +109,10 @@ These should work from the protocol, but nobody has confirmed them yet. Reports 
 4. Add one Whirlpool Oven driver per oven cavity to the room and pick the cavity in its Oven property.
 5. Set the Mode Yes/No properties for the modes that cavity has, then refresh Navigators.
 6. Optional: bind keypad buttons to the Oven Light button connections.
+7. Optional: rename the Oven Control tile in Composer (for example "Upper Oven").
+
+Upgrading an oven driver from before 2026.12.30.3: the updater installs it, but Control4 only creates the
+Oven Control tile when a driver is added, so delete the oven driver and add it again to get the tile.
 
 ## Updates
 

@@ -10,7 +10,7 @@
   light in Composer and the Control4 lighting interface.
 ]]
 
-DRIVER_VERSION = "2026.12.30.2"
+DRIVER_VERSION = "2026.12.30.3"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
@@ -19,6 +19,8 @@ AGENT_C4Z = "whirlpool_cloud_agent.c4z"
 
 local PROXY = 5001
 local LIGHT_PROXY = 5002
+PANEL_PROXY = 5003          -- oven page tile (web view)
+PANEL_URL = "controller://driver/whirlpool_oven/index.html"
 local BTN_TOGGLE, BTN_ON, BTN_OFF = 300, 301, 302
 local LIGHT_BUTTONS = { BTN_TOGGLE, BTN_ON, BTN_OFF }
 local SETPOINT_DELAY = 1500    -- ms; arrow presses are gathered into one command
@@ -123,6 +125,8 @@ local function SetVar(n, v)
 end
 
 function SetError(msg)
+  S.lastError = { text = tostring(msg), at = os.time() }
+  if PublishPage then pcall(PublishPage) end
   SetProp("Last Error", os.date("%Y-%m-%d %H:%M:%S") .. "  " .. tostring(msg))
   Dbg("ERROR:", msg)
   if HubReporter then HubReporter.Log("error", tostring(msg)) end
@@ -289,6 +293,7 @@ function SendAll()
   PushExtras()
   ReportLightOnline(true)
   ReportLight(true)
+  PublishPage(true)
 end
 
 local function Fire(e) C4:FireEvent(e) end
@@ -399,6 +404,7 @@ function ApplyStatus(p)
     SetProp("Status", "Connected (unrecognised cook mode " .. st.mode .. ", food " .. st.food .. ", proof " .. st.proof .. ")")
   end
   UpdateLeds()
+  PublishPage()
 end
 
 ---------------------------------------------------------------------------
@@ -446,6 +452,7 @@ function SendStart(m, f)
     attrs[#attrs + 1] = "TimeSetCookTimeSet=0"
   end
   Send("SET", { ATTRS = table.concat(attrs, ";"), START = "1", WHAT = "Start " .. m.name })
+  PublishPage()
 end
 
 function OvenOff()
@@ -455,6 +462,7 @@ function OvenOff()
   end
   S.expect = { mode = "Off", untilT = os.time() + 20 }
   Send("STOP")
+  PublishPage()
 end
 
 function SetMode(mode)
@@ -487,6 +495,7 @@ function Light(on)
   SetVar("LIGHT_ON", on and "1" or "0")
   UpdateLeds()
   Send("LIGHT", { VALUE = on and "1" or "0" })
+  PublishPage()
 end
 
 ---------------------------------------------------------------------------
@@ -819,6 +828,7 @@ function ReceiveList(p)
   if not current then items[#items + 1] = "(choose an oven)"; current = "(choose an oven)" end
   C4:UpdatePropertyList("Oven", table.concat(items, ","), current)
   if S.oven == "" then SetProp("Status", "Choose an oven in the Oven property") end
+  PublishPage()
 end
 
 ---------------------------------------------------------------------------
@@ -847,8 +857,213 @@ PROXY_CMDS.WH_EXTRA_PROBE = function(p)
 end
 
 local lastPress = {}
+---------------------------------------------------------------------------
+-- Oven page (second tile, proxy 5003): a full-screen web page in Navigator.
+-- The page reads the PANEL_STATE variable (and DataToUI) and sends
+-- C4.sendCommand("PANEL", '{"action":..}'). It only offers what this cavity
+-- has: the modes set to Yes, probe target in the Probe modes, cook time,
+-- the light, and the Sabbath switch only when Sabbath Control allows it.
+---------------------------------------------------------------------------
+local function JsonStr(s)
+  s = tostring(s == nil and "" or s)
+  s = s:gsub('[%c"\\]', function(c)
+    if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
+    return string.format("\\u%04x", c:byte())
+  end)
+  return '"' .. s .. '"'
+end
+local function JsonBool(b) return b and "true" or "false" end
+local function JsonNum(n) return n and tostring(n) or "null" end
+
+function PanelModes()
+  local list = {}
+  if SabbathOn() then
+    local m = ModeByName("Sabbath Bake")
+    return { m }
+  end
+  for _, m in ipairs(EnabledModes()) do list[#list + 1] = m end
+  return list
+end
+
+function PanelJson()
+  local st = S.st or {}
+  local cooking = st.state == "1" or st.state == "2"
+  local modes = {}
+  for _, m in ipairs(PanelModes()) do
+    modes[#modes + 1] = "{" .. table.concat({ '"name":' .. JsonStr(m.name), '"min":' .. m.min, '"max":' .. m.max,
+      '"probe":' .. JsonBool(m.probe) }, ",") .. "}"
+  end
+  local reading = C10ToF(st.temp)
+  local set, left = tonumber(st.cookSet) or 0, tonumber(st.cookLeft) or 0
+  local err = S.lastError and (os.time() - S.lastError.at < 60) and S.lastError.text or ""
+  local name = Prop("Oven")
+  if name == "" or name:sub(1, 1) == "(" then name = "Oven" end
+  local text
+  if S.oven == "" then text = "No oven chosen"
+  elseif not st.online and st.state == nil then text = "Connecting"
+  elseif not S.connected then text = st.online == false and "Oven offline" or "Not connected"
+  else text = STATE_TEXT[st.state] or "Unknown" end
+  return table.concat({
+    '"name":' .. JsonStr(name),
+    '"connected":' .. JsonBool(S.connected == true),
+    '"text":' .. JsonStr(text),
+    '"cooking":' .. JsonBool(cooking),
+    '"preheating":' .. JsonBool(st.state == "1"),
+    '"mode":' .. JsonStr(cooking and S.mode or ""),
+    '"lastMode":' .. JsonStr(S.lastMode),
+    '"setpoint":' .. JsonNum(S.setpoint),
+    '"temp":' .. JsonNum(cooking and reading or nil),
+    '"modes":[' .. table.concat(modes, ",") .. "]",
+    '"probeMin":' .. PROBE_MIN, '"probeMax":' .. PROBE_MAX,
+    '"probeTarget":' .. JsonNum(S.probeTarget),
+    '"probeIn":' .. JsonBool(st.probeIn == "1"),
+    '"probeTemp":' .. JsonNum(S.probeTempF),
+    '"cookSet":' .. ((cooking and set > 0) and set or 0),
+    '"cookLeft":' .. ((cooking and left > 0) and left or 0),
+    '"cookRunning":' .. JsonBool(cooking and (st.cookState == "1" or left > 0)),
+    '"maxCook":' .. MAX_COOK_TIME,
+    '"light":' .. (st.light == "1" and "true" or (st.light == "0" and "false" or "null")),
+    '"door":' .. (st.door == "1" and "true" or (st.door == "0" and "false" or "null")),
+    '"sabbath":' .. JsonBool(st.sabbath == "1"),
+    '"sabbathControl":' .. JsonBool(SabbathControl()),
+    '"error":' .. JsonStr(err),
+  }, ",")
+end
+
+-- publish to the page when something it shows has changed (or when asked)
+function PublishPage(force)
+  local body = PanelJson()
+  if not force and body == S.pageBody then return end
+  S.pageBody = body
+  S.pageSeq = (S.pageSeq or 0) + 1
+  local json = '{"v":1,"seq":' .. S.pageSeq .. "," .. body .. "}"
+  S.pageJson = json
+  pcall(C4.SetVariable, C4, "PANEL_STATE", json)
+  pcall(C4.SendDataToUI, C4, "PANEL_STATE", { json = json })
+end
+
+local function PGet(t, k)
+  if t[k] ~= nil then return t[k] end
+  k = k:lower()
+  for key, v in pairs(t) do if tostring(key):lower() == k then return v end end
+  return nil
+end
+
+function PageCommand(tParams)
+  local action = PGet(tParams, "ACTION")
+  if not action then
+    for _, v in pairs(tParams) do
+      if type(v) == "string" and v:find('"action"') then
+        local ok, t = pcall(C4.JsonDecode, C4, v)
+        if ok and type(t) == "table" then tParams = t; action = PGet(t, "ACTION") end
+      end
+    end
+  end
+  action = tostring(action or ""):upper()
+  S.pageSeen = os.date("%Y-%m-%d %H:%M:%S") .. " " .. action
+  if action == "LOG" then
+    local text = tostring(PGet(tParams, "TEXT") or "")
+    S.pageLog = S.pageLog or {}
+    table.insert(S.pageLog, os.date("%H:%M:%S") .. " " .. text)
+    while #S.pageLog > 20 do table.remove(S.pageLog, 1) end
+    if HubReporter then pcall(HubReporter.Log, "info", "Page: " .. text) end
+    Dbg("Page:", text)
+    return
+  end
+  if action == "GET_STATE" or action == "" then PublishPage(true); return end
+  LogCommand("Page " .. action, tParams)
+  PanelCommand(action, tParams)
+  PublishPage()
+end
+
+-- START {mode, temp, probe, cookTime (s)}, STOP, LIGHT {on}, SABBATH {on}, REFRESH
+function PanelCommand(action, p)
+  if action == "START" then
+    local m = ModeByName(PGet(p, "MODE"))
+    local allowed = false
+    for _, x in ipairs(PanelModes()) do if m and x.name == m.name then allowed = true end end
+    if not allowed then SetError("Mode not offered on this oven: " .. tostring(PGet(p, "MODE"))); return end
+    local probe = tonumber(PGet(p, "PROBE"))
+    if m.probe and probe then
+      probe = math.floor(probe / 5 + 0.5) * 5
+      if probe < PROBE_MIN then probe = PROBE_MIN elseif probe > PROBE_MAX then probe = PROBE_MAX end
+      S.probeTarget = probe
+      C4:PersistSetValue("ProbeTarget", tostring(probe))
+      SetVar("PROBE_TARGET_F", probe)
+    end
+    local secs = math.floor(tonumber(PGet(p, "COOKTIME")) or 0)
+    if secs > 0 then
+      if secs < 60 then secs = 60 elseif secs > MAX_COOK_TIME then secs = MAX_COOK_TIME end
+      secs = math.floor(secs / 60) * 60
+    else
+      secs = 0
+    end
+    S.cookTime = secs
+    S.holdExpect = os.time() + 20
+    SetHoldMode(secs > 0 and HoldName(secs) or "Off")
+    StartCook(m.name, tonumber(PGet(p, "TEMP")) or S.setpoint)
+    PushExtras()
+  elseif action == "STOP" then
+    S.cookTime = 0
+    OvenOff()
+  elseif action == "LIGHT" then
+    local on = PGet(p, "ON")
+    Light(on == true or on == "true" or on == "1")
+  elseif action == "SABBATH" then
+    local on = PGet(p, "ON")
+    Sabbath(on == true or on == "true" or on == "1")
+  elseif action == "REFRESH" then
+    Send("REFRESH")
+  else
+    SetError("Unknown page command " .. action)
+  end
+end
+
+---------------------------------------------------------------------------
+-- Oven page tile: show it under Comfort in the driver's room once per device.
+-- A later choice in Composer (for example hiding it) is left alone.
+---------------------------------------------------------------------------
+ShowPanel = { status = "Not run" }
+
+function ShowPanel.proxyId()
+  local id
+  pcall(function()
+    local t = C4:GetBoundConsumerDevices(0, PANEL_PROXY)
+    if type(t) == "table" then for k in pairs(t) do id = tonumber(k) break end end
+  end)
+  return id
+end
+
+function ShowPanel.run()
+  local panel = ShowPanel.proxyId()
+  local room
+  pcall(function() room = tonumber(C4:RoomGetId()) end)
+  if not panel then ShowPanel.status = "Page tile not found"; return false end
+  if not room or room == 0 then ShowPanel.status = "Room not found"; return false end
+  pcall(function()
+    C4:SendToDevice(room, "SET_DEVICE_HIDDEN_STATE", { PROXY_GROUP = "OrderedComfortList", DEVICE_ID = panel, IS_HIDDEN = false })
+  end)
+  ShowPanel.status = "Sent to room " .. room .. " for tile " .. panel
+  if HubReporter then pcall(HubReporter.Log, "info", "Oven page tile " .. ShowPanel.status) end
+  return true
+end
+
+function ShowPanel.firstInit()
+  if C4:PersistGetValue("ComfortShown") == "1" then
+    ShowPanel.status = "Shown once already (left as set in Composer)"
+    return
+  end
+  if ShowPanel.run() then C4:PersistSetValue("ComfortShown", "1") end
+end
+
+function UIRequest(strCommand, tParams)
+  ExecuteCommand(strCommand, tParams or {})
+  return ""
+end
+
 function ReceivedFromProxy(idBinding, strCommand, tParams)
   tParams = tParams or {}
+  if idBinding == PANEL_PROXY then Dbg("Page tile", strCommand); return end
   LogCommand(idBinding .. ":" .. strCommand, tParams)
   if idBinding == PROXY then
     local fn = PROXY_CMDS[strCommand]
@@ -910,6 +1125,9 @@ function ExecuteCommand(strCommand, tParams)
     ReceiveList(tParams); return
   elseif strCommand == "WH_ERROR" then
     SetError(tParams.MESSAGE); Fire("Command Failed"); return
+  elseif strCommand == "PANEL" or strCommand == "GET_STATE" then
+    if strCommand == "GET_STATE" then tParams.ACTION = "GET_STATE" end
+    PageCommand(tParams); return
   end
   LogCommand(strCommand, tParams)
   if strCommand == "LUA_ACTION" then
@@ -938,8 +1156,10 @@ function OnPropertyChanged(strProperty)
     ShowWhenDone()
     S.lastExtras = nil
     PushExtras()
+    PublishPage()
   elseif strProperty == "Sabbath Control" then
     PushExtras()
+    PublishPage()
   elseif strProperty == "Temperature When Off" then
     if S.lastStatus then ApplyStatus(S.lastStatus) end
   elseif strProperty == "LED On Color" or strProperty == "LED Off Color" then
@@ -958,6 +1178,7 @@ function OnDriverInit()
     { "LIGHT_ON", "0", "BOOL" }, { "DOOR_OPEN", "0", "BOOL" },
     { "PROBE_PLUGGED", "0", "BOOL" }, { "PROBE_TEMP_F", "0", "NUMBER" }, { "PROBE_TARGET_F", "160", "NUMBER" },
     { "COOK_TIME_LEFT_MIN", "0", "NUMBER" }, { "SABBATH", "0", "BOOL" },
+    { "PANEL_STATE", "{}", "STRING" },
   }
   for _, v in ipairs(vlist) do C4:AddVariable(v[1], v[2], v[3], true, false) end
 end
@@ -977,6 +1198,8 @@ function OnDriverLateInit()
   SendAll()
   ShowWhenDone()
   C4:SetTimer(3000, function() Hello() end)
+  C4:SetTimer(3500, function() C4:SendToProxy(PANEL_PROXY, "URL_CHANGED", { url = PANEL_URL }) end)
+  C4:SetTimer(5000, function() ShowPanel.firstInit() end)
   C4:SetTimer(10000, function() SendAll() end)
   -- re-announce every 5 minutes (covers agent restarts)
   C4:SetTimer(300000, function() Hello() end, true)
@@ -1003,6 +1226,9 @@ function OvenReport()
     "Live Updates: " .. Prop("Live Updates"),
     "Last Error: " .. Prop("Last Error"),
     "Last Commands: " .. Prop("Last Commands Received"),
+    "Oven page: last state " .. (S.pageJson and (#S.pageJson .. " bytes") or "none yet") .. ", last message from page " .. (S.pageSeen or "none yet"),
+    "Oven page tile: " .. tostring(ShowPanel and ShowPanel.status),
+    (S.pageLog and #S.pageLog > 0) and ("Page log: " .. table.concat(S.pageLog, " | ")) or "",
   }
   return table.concat(lines, "\n")
 end
@@ -1015,6 +1241,9 @@ function HubSetup()
       { id = "oven_report", label = "Oven Report", readonly = true,
         description = "Mode, temperatures, probe, cook time, door, light, Sabbath and the raw cloud values",
         run = function() return OvenReport() end },
+      { id = "panel_state", label = "Oven Page State", readonly = true,
+        description = "The JSON state last sent to the oven page tile",
+        run = function() return S.pageJson or "(nothing sent yet)" end },
     },
     state = function()
       return { mode = S.mode, state = S.hvacState, setpoint_f = S.setpoint, temperature_f = S.tempF,

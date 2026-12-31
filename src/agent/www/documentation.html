@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Whirlpool Cloud Agent</title>
 <style>body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;max-width:900px;margin:16px;color:#222}h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}</style></head><body>
 <h1>Whirlpool Cloud Agent</h1>
-<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.2</p>
+<p>THEORY &middot; Steven Stogrin &middot; version 2026.12.30.3</p>
 <p>Signs in to a Whirlpool-family app account (KitchenAid, Whirlpool, Maytag or Consul), finds the Wi-Fi ovens on it and keeps them up to date through Whirlpool's cloud. Add one <b>Whirlpool Oven</b> driver per oven cavity; they find this agent automatically.</p>
 <p>Whirlpool has no public API. This uses the unofficial cloud API that the brand apps use, so a Whirlpool cloud change can break it.</p>
 <p><b>Tested:</b> KitchenAid account (North America) with a KitchenAid double oven. The other brands and the Europe region use the same cloud with their own app sign-in, but have not been tested. Only ovens are supported; ovens on Whirlpool's newer cloud platform (some recent models) are not.</p>
@@ -68,6 +68,7 @@
 <p>If the THEORY Driver Hub agent is installed, this driver registers with it so its reports and logs can be read through the hub. Reports leave out passwords and tokens and shorten appliance identifiers. Without the hub nothing is sent.</p>
 
 <h2>Version history</h2>
+<p>2026.12.30.3: No change to the agent (released with the oven's Oven Control page).</p>
 <p>2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).</p>
 <p>2026.12.30.1: First release as the Whirlpool Cloud Agent (previously named KitchenAid Cloud Agent, versions 1.0.0&ndash;1.1.0). New driver file, so it is added as a new driver. Adds GitHub updates, Driver Hub reports and the Consul brand option.</p>
 </body></html>

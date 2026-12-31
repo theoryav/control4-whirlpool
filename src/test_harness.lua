@@ -458,6 +458,33 @@ for _, n in ipairs(ALL) do oven.Properties["Mode - " .. n] = keep[n] and "Yes" o
 check(last(oven, "ALLOWED_HVAC_MODES_CHANGED").MODES == "Off,Bake,Convect Bake,Proof", "Mode Yes/No limits HVAC modes")
 check(last(oven, "EXTRAS_SETUP_CHANGED").XML:find("WH_EXTRA_PROBE", 1, true) == nil, "no probe Extras without a probe mode")
 check(oven._hidden["When Done - Bake"] == false and oven._hidden["When Done - Broil"] == true, "When Done properties shown only for the oven's modes")
+
+-- oven page tile (proxy 5003): state for the page and commands from it
+do
+  local function page() return cjson.decode(oven._vars.PANEL_STATE) end
+  oven.ExecuteCommand("PANEL", { data = '{"action":"GET_STATE"}' }); advance(200)
+  local p = page()
+  local names = {}
+  for _, m in ipairs(p.modes) do names[#names + 1] = m.name end
+  check(p.v == 1 and p.connected == true and table.concat(names, ",") == "Bake,Convect Bake,Proof", "page lists only the modes set to Yes: " .. table.concat(names, ","))
+  check(p.modes[3].min == 100 and p.modes[3].max == 100 and p.sabbathControl == true and p.light ~= nil, "page gets ranges, Sabbath switch allowed, light state")
+  local seq = p.seq
+  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Bake","temp":377,"cookTime":1800}' }); advance(500)
+  check(body().OvenLowerCavity_CycleSetCommonMode == "2" and body().OvenLowerCavity_CycleSetTargetTemp == "1906"
+    and body().OvenLowerCavity_TimeSetCookTimeSet == "1800" and body().OvenLowerCavity_OpSetOperations == "2", "page Start: Bake 375F with 30 min cook time")
+  check(last(oven, "HOLD_MODE_CHANGED").MODE == "30 Minutes" and last(oven, "HVAC_MODE_CHANGED").MODE == "Bake", "page Start updates the thermostat tile")
+  check(page().seq > seq, "page state re-sent after a command")
+  local n = #cloud.commands
+  oven.ExecuteCommand("PANEL", { data = '{"action":"START","mode":"Broil","temp":500}' }); advance(500)
+  check(#cloud.commands == n and page().error:find("not offered", 1, true) ~= nil, "page refuses a mode set to No")
+  oven.ExecuteCommand("PANEL", { ACTION = "LIGHT", ON = "1" }); advance(500)
+  check(oven._vars.LIGHT_ON == "1" and page().light == true, "page light switch")
+  oven.ExecuteCommand("PANEL", { data = '{"action":"STOP"}' }); advance(500)
+  check(body().OvenLowerCavity_OpSetOperations == "1", "page Off cancels the cook")
+  oven.ExecuteCommand("PANEL", { data = '{"action":"LOG","text":"hello from page"}' })
+  check(oven.OvenReport():find("hello from page", 1, true) ~= nil, "page log shows in the oven report")
+  advance(21000)
+end
 oven.Properties["When Done - Bake"] = "Turn Off"
 oven.ReceivedFromProxy(5001, "SET_MODE_HVAC", { MODE = "Bake" }); advance(2000)
 check(body().OvenLowerCavity_OpSetCookTimeCompleteAction == "3", "When Done - Bake = Turn Off sends complete action 3")
@@ -580,7 +607,7 @@ do
   local function result(action)
     for i = #got, 1, -1 do if got[i].cmd == "HUB_ACTION_RESULT" and got[i].p.ACTION == action then return got[i].p end end
   end
-  check(agent.Properties["Current Version"] == "2026.12.30.2" and oven.Properties["Current Version"] == "2026.12.30.2", "updater shows Current Version 2026.12.30.2")
+  check(agent.Properties["Current Version"] == "2026.12.30.3" and oven.Properties["Current Version"] == "2026.12.30.3", "updater shows Current Version 2026.12.30.3")
   agent.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   local reg
   for _, g in ipairs(got) do if g.cmd == "HUB_REGISTER" then reg = g.p.DATA end end
@@ -596,7 +623,7 @@ do
   oven.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   oven.ExecuteCommand("HUB_RUN_ACTION", { HUB = "300", REQ = "3", ACTION = "oven_report", ARGS = "{}" }); advance(500)
   r = result("oven_report")
-  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.2", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
+  check(r and r.DATA:find("Whirlpool Oven 2026.12.30.3", 1, true) and r.DATA:find("Modes offered:", 1, true), "oven_report from the oven driver")
   oven.ExecuteCommand("WH_OVEN_LIST", { ITEMS = "", SIGNED_IN = "1" })
   check(true, "driver messages still reach the driver with the add-ons installed")
 end

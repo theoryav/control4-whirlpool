@@ -2,6 +2,26 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2026.12.30.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Oven: new Oven Control tile, a full-screen oven page with only this oven's modes and controls (delete and re-add the oven driver to get the tile). Agent: no change.",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2026.12.30.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.3/whirlpool_cloud_agent.c4z",
+          "sha256": "67e69a522a0e825dde3118c27eb2b59f6d459c695778d67e5e82c8bfa67458d6"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2026.12.30.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2026.12.30.3/whirlpool_oven.c4z",
+          "sha256": "89747ae736d4733f26c8a93a7841a755de188a19d57ee7df545224a27295b0a7"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.2",
       "status": "beta",
       "critical": false,
