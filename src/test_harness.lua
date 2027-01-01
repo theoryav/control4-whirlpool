@@ -729,6 +729,19 @@ do
 
   -- the thermostat driver still works next to it, and both get status
   check(oven._vars.LIGHT_ON ~= nil, "thermostat driver still linked")
+  -- every tile icon the driver can send is declared in driver.xml and has its 70/90/300 files
+  do
+    local x = io.open(PANEL_DIR .. "/driver.xml"):read("*a")
+    local ok = x:find('<state id="default">', 1, true) ~= nil
+    for id in pairs(pan.ICON_TEXT) do
+      if not x:find('<state id="' .. id .. '">', 1, true) then ok = false end
+      for _, sz in ipairs({ 70, 90, 300 }) do
+        local f = io.open(PANEL_DIR .. "/www/icons/" .. id .. "_" .. sz .. ".png", "rb")
+        if f then f:close() else ok = false end
+      end
+    end
+    check(ok, "every tile icon state is declared in driver.xml with its files")
+  end
   pan.ExecuteCommand("HUB_HELLO", { HUB = "300", CAPTURE = "0" }); advance(500)
   check(pan.Properties["Current Version"] == "2026.12.31.7", "Oven Control shows Current Version")
   check(pan.ControlReport():find("Whirlpool Oven Control 2026.12.31.7", 1, true) ~= nil and not pan.ControlReport():find("WPR4ABC", 1, true), "control_report, oven id shortened")
