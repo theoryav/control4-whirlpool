@@ -108,6 +108,7 @@ troubleshooting: |
   <li><b>Cook mode shows as unrecognised:</b> the oven is running a mode this driver doesn't list. Turn on the agent's Attribute Log, start the mode, and send the Lua output so the mode can be added.</li>
   </ul>
 history:
+- '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. The Documentation tab now says when each hidden setting appears. No other changes.'
 - '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: New Composer icons, drawn for their real size.'
@@ -118,3 +119,22 @@ history:
 - '2026.12.30.1: First release as the Whirlpool Oven (previously named KitchenAid Oven, versions 1.0.0&ndash;1.2.3). New driver file, so it is added as a new driver. Adds GitHub updates and a Driver Hub report.'
 shown_when:
   When Done - {cooking mode}: its <b>Mode - (mode)</b> is Yes
+ideas:
+- title: Choose what the oven does when the cook time ends, per mode
+  why: A casserole or roast is best held warm until people sit down, while cookies or anything under the broiler should stop right away.
+  how: Set each <b>When Done - {mode}</b> to <b>Keep Warm</b>, <b>Turn Off</b> or <b>Hold Temperature</b>.
+- title: Hear when the oven has preheated
+  why: Preheating takes ten minutes or more, and it is easy to forget to check.
+  how: Announce on <b>Preheat Complete</b>.
+- title: Take the roast out at the right temperature
+  why: With a probe in, the oven knows when the food is done, even if nobody is in the kitchen.
+  how: Announce on <b>Probe Target Reached</b>; set the target with the <b>Set Probe Target</b> command.
+- title: A reminder when the oven is left on
+  why: Leaving home or going to bed with the oven still on is worth a reminder.
+  how: In a leaving or goodnight scene, check <b>IS_COOKING</b> and send a notification if it is true.
+- title: Keep Sabbath observance in mind
+  why: Homes that keep the Sabbath may want the system to show the oven's state without ever changing it.
+  how: Leave <b>Sabbath Control</b> at <b>Status Only</b>, or choose <b>Allow On/Off</b>. The <b>Sabbath Mode On</b> and <b>Sabbath Mode Off</b> events can start or end a Sabbath scene elsewhere in the home.
+- title: Oven light on a keypad
+  why: A keypad button by the oven is quicker than the oven's own menu.
+  how: Bind a keypad button to <b>Oven Light Toggle Button</b>, or bind <b>Oven Light (relay)</b> to a generic light driver so the light appears with the room's lights.

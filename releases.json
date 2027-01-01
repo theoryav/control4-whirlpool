@@ -2,6 +2,31 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2027.01.01.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Documentation only: new Ideas and examples section in every driver. No code changes.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.2/whirlpool_oven_control.c4z",
+          "sha256": "28117266fd229fbc6a5805820bf912f58fa0c74201c46090e4871b4e0e63bbe0"
+        },
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.2/whirlpool_cloud_agent.c4z",
+          "sha256": "7d98b5b39af23723e3d543bec385d9cf67f490849822cc4c94df1cd31af07fcf"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.2/whirlpool_oven.c4z",
+          "sha256": "5d5c7f6acd46e1830633d8f398d932fe748917987e8f0f60c3e2ee4bece6011c"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.1",
       "status": "beta",
       "critical": false,

@@ -49,6 +49,7 @@ technical: |
   <li>Oven drivers talk to the agent with WH_HELLO, WH_BYE and WH_COMMAND. The agent answers with WH_OVEN_LIST, WH_STATUS and WH_ERROR.</li>
   </ul>
 history:
+- '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. The Documentation tab now says when each hidden setting appears. No other changes.'
 - '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: New Composer icons, drawn for their real size.'
@@ -57,3 +58,7 @@ history:
 - '2026.12.30.3: No change to the agent (released with the oven''s Oven Control page).'
 - '2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).'
 - '2026.12.30.1: First release as the Whirlpool Cloud Agent (previously named KitchenAid Cloud Agent, versions 1.0.0&ndash;1.1.0). New driver file, so it is added as a new driver. Adds GitHub updates, Driver Hub reports and the Consul brand option.'
+ideas:
+- title: Know when the account needs attention
+  why: If the password changes or the cloud service stops accepting the sign-in, every oven driver stops updating. Hearing about it right away saves wondering later why nothing reacts.
+  how: On the <b>Sign-In Failed</b> event, send a push notification. The <b>SIGNED_IN</b> variable can also be checked in a conditional, for example before a scene that depends on the oven.

@@ -10,10 +10,10 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Whirlpool Oven</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.2</p>
 <p><b>Choose one per oven:</b> this driver (one per cavity, as a thermostat), or the page-based <b>Whirlpool Oven Control</b> driver. Don't add both for the same oven.</p>
 <p>Shows one Whirlpool-family (KitchenAid, Whirlpool, Maytag) oven cavity as a thermostat. The cook modes are the thermostat's modes, the setpoint is the oven temperature and the current temperature is the oven's own reading. The oven light can be put in the lighting interface by binding a relay-controlled light driver to it, and can be run from a keypad or switch button. Needs the <b>Whirlpool Cloud Agent</b>.</p>
-<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#ideas">Ideas and examples</a> &middot; <a href="#connections">Connections</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#history">Version history</a></nav>
 
 <h2 id="setup">Setup</h2>
 <ol>
@@ -139,6 +139,27 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>SABBATH</b></td><td>True while Sabbath mode is on.</td></tr>
 </table>
 
+<h2 id="ideas">Ideas and examples</h2>
+<p>Ways to use this driver, with the reasons behind them. Adjust the names and numbers to your project.</p>
+<h3>Choose what the oven does when the cook time ends, per mode</h3>
+<p>A casserole or roast is best held warm until people sit down, while cookies or anything under the broiler should stop right away.</p>
+<p><b>How:</b> Set each <b>When Done - {mode}</b> to <b>Keep Warm</b>, <b>Turn Off</b> or <b>Hold Temperature</b>.</p>
+<h3>Hear when the oven has preheated</h3>
+<p>Preheating takes ten minutes or more, and it is easy to forget to check.</p>
+<p><b>How:</b> Announce on <b>Preheat Complete</b>.</p>
+<h3>Take the roast out at the right temperature</h3>
+<p>With a probe in, the oven knows when the food is done, even if nobody is in the kitchen.</p>
+<p><b>How:</b> Announce on <b>Probe Target Reached</b>; set the target with the <b>Set Probe Target</b> command.</p>
+<h3>A reminder when the oven is left on</h3>
+<p>Leaving home or going to bed with the oven still on is worth a reminder.</p>
+<p><b>How:</b> In a leaving or goodnight scene, check <b>IS_COOKING</b> and send a notification if it is true.</p>
+<h3>Keep Sabbath observance in mind</h3>
+<p>Homes that keep the Sabbath may want the system to show the oven's state without ever changing it.</p>
+<p><b>How:</b> Leave <b>Sabbath Control</b> at <b>Status Only</b>, or choose <b>Allow On/Off</b>. The <b>Sabbath Mode On</b> and <b>Sabbath Mode Off</b> events can start or end a Sabbath scene elsewhere in the home.</p>
+<h3>Oven light on a keypad</h3>
+<p>A keypad button by the oven is quicker than the oven's own menu.</p>
+<p><b>How:</b> Bind a keypad button to <b>Oven Light Toggle Button</b>, or bind <b>Oven Light (relay)</b> to a generic light driver so the light appears with the room's lights.</p>
+
 <h2 id="connections">Connections</h2>
 <table><tr><th>ID</th><th>Connection</th><th>Type</th><th>What it is for</th></tr>
 <tr><td class="n">5001</td><td><b>Thermostat</b></td><td>Proxy (THERMOSTAT)</td><td>The thermostat interface on Navigators and in programming.</td></tr>
@@ -164,6 +185,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.2</td><td>The Documentation tab has a new Ideas and examples section. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.1</td><td>Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. The Documentation tab now says when each hidden setting appears. No other changes.</td></tr>
 <tr><td class="n">2026.12.31.7</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.31.1</td><td>New Composer icons, drawn for their real size.</td></tr>

@@ -125,6 +125,7 @@ troubleshooting: |
   <li><b>A command does nothing</b>: <b>Last Error</b> says why, and <b>Command Failed</b> fires. Turn Debug Mode on and send the Lua output when reporting a problem.</li>
   </ul>
 history:
+- '2027.01.01.2: The Documentation tab has a new Ideas and examples section. No other changes.'
 - '2027.01.01.1: Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. The Documentation tab now says when each hidden setting appears. No other changes.'
 - '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.6: Fixes the oversized Oven Control icon in Composer''s System Design list (the tile used the 70/300 px Navigator icon instead of the 16/32 px Composer icon).'
@@ -138,3 +139,22 @@ shown_when:
   Upper When Done - {cooking mode}: its <b>Upper Mode - (mode)</b> is Yes
   Lower When Done - {cooking mode}: its <b>Lower Mode - (mode)</b> is Yes, on a double oven
   Lower Mode - {cooking mode}: the oven is a double oven
+ideas:
+- title: Choose what the oven does when the cook time ends, per mode
+  why: A casserole or roast is best held warm until people sit down, while cookies or anything under the broiler should stop right away.
+  how: Set each <b>Upper When Done - {mode}</b> and <b>Lower When Done - {mode}</b> to <b>Keep Warm</b>, <b>Turn Off</b> or <b>Hold Temperature</b>.
+- title: Hear when the oven has preheated
+  why: Preheating takes ten minutes or more, and it is easy to forget to check.
+  how: Announce on <b>Upper Oven Preheat Complete</b>.
+- title: Take the roast out at the right temperature
+  why: With a probe in, the oven knows when the food is done, even if nobody is in the kitchen.
+  how: Announce on <b>Upper Oven Probe Target Reached</b> or <b>Lower Oven Probe Target Reached</b>; set the target with the <b>Set Probe Target</b> command.
+- title: A reminder when the oven is left on
+  why: Leaving home or going to bed with the oven still on is worth a reminder.
+  how: In a leaving or goodnight scene, check <b>IS_COOKING</b> and send a notification if it is true.
+- title: Keep Sabbath observance in mind
+  why: Homes that keep the Sabbath may want the system to show the oven's state without ever changing it.
+  how: Leave <b>Sabbath Control</b> at <b>Status Only</b>, or choose <b>Allow On/Off</b>. The <b>Sabbath Mode On</b> and <b>Sabbath Mode Off</b> events can start or end a Sabbath scene elsewhere in the home.
+- title: Know which oven finished
+  why: With two cavities, one announcement for both is confusing.
+  how: Use the Upper and Lower events separately, for example <b>Upper Oven Cook Time Complete</b> and <b>Lower Oven Cook Time Complete</b>, and name each oven with <b>Upper Oven Name</b> and <b>Lower Oven Name</b>.

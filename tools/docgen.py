@@ -8,6 +8,7 @@ This tool writes src/<driver>/www/documentation.html in one shared layout:
   title, version and summary          Setup
   extra sections from doc.yaml        Properties (every property, grouped by its header)
   Actions                             Programming: commands, events, conditionals, variables
+  Ideas and examples
   Connections                         Troubleshooting
   Updates                             Driver Hub
   Technical reference                 Version history
@@ -28,6 +29,10 @@ doc.yaml keys (all optional except summary):
       while another setting leaves it unused (SetPropertyAttribs). The page adds
       "Shown only when <condition>." --check fails when driver.lua hides a property by a
       literal name that has no shown_when entry.
+  ideas: list of {title, why, how}: the "Ideas and examples" section (required; placed after
+      Programming). why = the real reason someone would want it; how = the events,
+      variables, commands or properties to use, with names that exist in this driver.
+      A sections entry with heading "Ideas and examples" is accepted instead.
   hub_actions: names of the Driver Hub reports (default: found in driver.lua)
   updates_extra: more about updates, added under the shared Updates text.
   no_updates / no_hub: true when the driver has no updater or Driver Hub add-on.
@@ -297,6 +302,19 @@ def build(drv_dir, repo):
     if doc.get("programming"):
         prog.insert(0, doc["programming"].strip())
     add("programming", "Programming", "\n".join(prog))
+    ideas = doc.get("ideas")
+    has_ideas_sec = any((x.get("heading") or "").strip().lower() == "ideas and examples" for x in (doc.get("sections") or []))
+    if ideas:
+        out = ["<p>Ways to use this driver, with the reasons behind them. Adjust the names and numbers to your project.</p>"]
+        for it in ideas:
+            out.append(f"<h3>{esc(it.get('title', ''))}</h3>")
+            if it.get("why"):
+                out.append(f"<p>{it['why']}</p>")
+            if it.get("how"):
+                out.append(f"<p><b>How:</b> {it['how']}</p>")
+        add("ideas", "Ideas and examples", "\n".join(out))
+    elif not has_ideas_sec:
+        missing.append("ideas: no Ideas and examples section (add ideas: to doc.yaml)")
 
     conns = root.findall("connections/connection")
     if conns:
