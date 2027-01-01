@@ -5,8 +5,8 @@
 	<name>Whirlpool Oven Control</name>
 	<model>Whirlpool Oven Control</model>
 	<created>12/30/2026 23:30</created>
-	<modified>12/31/2026 17:00</modified>
-	<version>2026123107</version>
+	<modified>01/01/2027 12:00</modified>
+	<version>2027010101</version>
 	<control>lua_gen</control>
 	<controlmethod>other</controlmethod>
 	<driver>DriverWorks</driver>

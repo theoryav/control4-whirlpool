@@ -2,6 +2,31 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2027.01.01.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Updater 1.3.0 hides Stable Days while Automatic Updates is Off; the Documentation tab says when each hidden setting appears. No other changes.",
+      "files": {
+        "whirlpool_oven_control.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.1/whirlpool_oven_control.c4z",
+          "sha256": "958a347b3e224bd239b3ac64e3889250fb6a4d62d74454daf72f68cd495c5663"
+        },
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.1/whirlpool_cloud_agent.c4z",
+          "sha256": "a2d045cffc30c08ebe8f95a5cf04826e8d115c67285e27a6f8cdb5266b04bcae"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.1/whirlpool_oven.c4z",
+          "sha256": "18ce1526843ff1621f7474fcea93083b2b88595cf9be5c9591639e3edb819aad"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.7",
       "status": "beta",
       "critical": false,

@@ -44,7 +44,7 @@ properties:
   Last Hold Params: What the thermostat sent for the last Hold Until.
   Last Error: Most recent error, with time.
   Mode - {cooking mode}: Yes offers this cook mode on the thermostat and in Extras. Set the modes this oven doesn't have to No.
-  When Done - {cooking mode}: 'What the oven does when the cook time ends in this mode: hold the temperature, switch to Keep Warm, or turn off. Shown only for modes set to Yes.'
+  When Done - {cooking mode}: 'What the oven does when the cook time ends in this mode: hold the temperature, switch to Keep Warm, or turn off.'
 actions:
   Refresh: Finds the agent again and asks the oven for its full status.
   Toggle Oven Light: Turns the oven light on or off.
@@ -108,6 +108,7 @@ troubleshooting: |
   <li><b>Cook mode shows as unrecognised:</b> the oven is running a mode this driver doesn't list. Turn on the agent's Attribute Log, start the mode, and send the Lua output so the mode can be added.</li>
   </ul>
 history:
+- '2027.01.01.1: Updater 1.3.0: Stable Days is hidden while Automatic Updates is Off. The Documentation tab now says when each hidden setting appears. No other changes.'
 - '2026.12.31.7: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: New Composer icons, drawn for their real size.'
 - '2026.12.30.5: Back to the thermostat only. The Oven Control page moved to its own driver, <b>Whirlpool Oven Control</b> (one per range); choose one of the two. The built-in Oven Light device is replaced by an <b>Oven Light (relay)</b> connection for a relay-controlled light driver, so the light in the lighting interface is optional. <b>Updating a copy added before this version:</b> Control4 does not remove devices on update. If the old Oven Light still shows, its commands keep working for now, but it is no longer supported: bind a relay light to Oven Light (relay), move lighting programming and scenes to it, then remove the old Oven Light. A copy added with 2026.12.30.3 or .4 keeps an Oven Control tile that no longer opens; hide it, or delete and re-add the driver.'
@@ -115,3 +116,5 @@ history:
 - '2026.12.30.3: Oven Control page tile added (now in Whirlpool Oven Control).'
 - '2026.12.30.2: After the agent restarts, oven drivers keep their last state until it has signed in, then reconnect by themselves (no more "No ovens on the account" until Refresh).'
 - '2026.12.30.1: First release as the Whirlpool Oven (previously named KitchenAid Oven, versions 1.0.0&ndash;1.2.3). New driver file, so it is added as a new driver. Adds GitHub updates and a Driver Hub report.'
+shown_when:
+  When Done - {cooking mode}: its <b>Mode - (mode)</b> is Yes
