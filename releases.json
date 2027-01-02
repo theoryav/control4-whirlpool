@@ -2,6 +2,31 @@
   "family": "whirlpool",
   "releases": [
     {
+      "version": "2027.01.01.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-02",
+      "stable_since": null,
+      "notes": "Adds the MIT licence notice (Steven Stogrin and THEORY) to the code, driver.xml and Documentation tab. No other changes.",
+      "files": {
+        "whirlpool_cloud_agent.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.3/whirlpool_cloud_agent.c4z",
+          "sha256": "423899fae9d7fb82b434c818086fd813ae0e42a010943433e4c5839dd7e57ce0"
+        },
+        "whirlpool_oven.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.3/whirlpool_oven.c4z",
+          "sha256": "b8846e55e703be331a38b927d7498ad9c2cc7520a6775402bb76f11914fef3b1"
+        },
+        "whirlpool_oven_control.c4z": {
+          "version": "2027.01.01.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-whirlpool/main/c4z/2027.01.01.3/whirlpool_oven_control.c4z",
+          "sha256": "853fdc48dcb2fe85f12c3d6182d852a9cc3cbfeb6a70f8ce4a6b53a801ac69de"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.2",
       "status": "beta",
       "critical": false,

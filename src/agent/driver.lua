@@ -13,7 +13,7 @@
   Oven drivers ("Whirlpool Oven") find this agent automatically.
 ]]
 
-DRIVER_VERSION = "2027.01.01.2"
+DRIVER_VERSION = "2027.01.01.3"
 UPDATE_REPO = "theoryav/control4-whirlpool"
 
 require("hub_reporter")
