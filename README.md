@@ -11,11 +11,13 @@ per oven cavity, or as one full-screen Oven Control page for the whole range.
 
 ## Drivers in this repo
 
-| Driver | File | Type | Version | What it does |
-|---|---|---|---|---|
-| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2027.01.01.2 | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them. Always needed |
-| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 | 2027.01.01.2 | **Option A.** One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint |
-| Whirlpool Oven Control | `whirlpool_oven_control.c4z` | uibutton (web page) | 2027.01.01.2 | **Option B.** One per range or wall oven: a full-screen Oven Control page with both ovens of a double oven |
+| Driver | File | Type | Version | Status | What it does |
+|---|---|---|---|---|---|
+| Whirlpool Cloud Agent | `whirlpool_cloud_agent.c4z` | Agent | 2027.01.01.2 | beta | Signs in to the brand app account, finds the ovens, keeps one live-update connection to the cloud for all of them. Always needed |
+| Whirlpool Oven | `whirlpool_oven.c4z` | thermostatV2 | 2027.01.01.2 | beta | **Option A.** One per oven cavity: cook modes as thermostat modes, oven temperature as the setpoint |
+| Whirlpool Oven Control | `whirlpool_oven_control.c4z` | uibutton (web page) | 2027.01.01.2 | beta | **Option B.** One per range or wall oven: a full-screen Oven Control page with both ovens of a double oven |
+
+Status is the release status the updater sees in `releases.json` (beta, release candidate or stable). `python3 tools/readme_status.py` checks this table against it, and `--fix` updates it.
 
 **Choose one per oven: Whirlpool Oven or Whirlpool Oven Control, not both.** Both have the same cook
 modes, Mode Yes/No and When Done settings, events, variables, programming commands, keypad light
