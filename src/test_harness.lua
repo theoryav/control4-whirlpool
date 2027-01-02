@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 -- Simulated controller: Whirlpool Cloud Agent + Whirlpool Oven + Whirlpool Oven Control, with a fake Whirlpool cloud.
 local cjson = require("cjson")
 local AGENT_DIR, OVEN_DIR, PANEL_DIR = arg[1], arg[2], arg[3] or "panel"

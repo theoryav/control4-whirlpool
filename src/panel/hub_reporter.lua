@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 --[[
   hub_reporter.lua - add-on that lets any THEORY driver report to the Driver Hub agent.
   Version 1.1.0. Self-contained (no other libraries). Safe when no hub is installed:

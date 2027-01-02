@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 --[[
   Whirlpool Oven Control for Control4
   Manufacturer: THEORY   Creator: Steven Stogrin

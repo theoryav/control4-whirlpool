@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 --[[
   theory_updater.lua - GitHub updater add-on for THEORY Control4 drivers.
   Version 1.3.0. Self-contained. Written from scratch for THEORY.

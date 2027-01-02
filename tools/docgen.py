@@ -368,6 +368,10 @@ def build(drv_dir, repo):
 
     nav = " &middot; ".join(f'<a href="#{a}">{esc(h)}</a>' for a, h, _ in sec)
     body = "\n\n".join(f'<h2 id="{a}">{esc(h)}</h2>\n{b}' for a, h, b in sec)
+    lic_line = (root.findtext("copyright") or "").strip()
+    if "MIT" not in lic_line:
+        missing.append("driver.xml <copyright> must carry the MIT licence line")
+    lic = f'<p class="meta">{esc(lic_line)} See the LICENSE file in the source repository.</p>\n' if lic_line else ""
     page = f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>{esc(name)}</title>
 <style>{CSS}</style>
@@ -379,7 +383,8 @@ def build(drv_dir, repo):
 <nav>{nav}</nav>
 
 {body}
-</body></html>
+
+{lic}</body></html>
 """
     return page, missing, stale
 
